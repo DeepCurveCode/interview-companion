@@ -1,10 +1,31 @@
+<p align="center"><img src="docs/images/hero.jpg" alt="Interview Companion: your job search, run with AI agents" width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0F6B5C"></a>
+  <img alt="Runs locally" src="https://img.shields.io/badge/runs-locally-A9482A">
+  <img alt="Node 20+" src="https://img.shields.io/badge/node-20%2B-2F4FA8">
+  <img alt="No API key" src="https://img.shields.io/badge/AI-your%20Claude%20subscription-7A4FA8">
+</p>
+
 # Interview Companion
 
 A local app for a job search run with AI agents: **Codex finds the jobs, you choose, Claude Code writes the CV and the cover letter, the app checks them**, and then helps you prepare and run the interviews.
 
 Everything runs on your own computer, at `http://127.0.0.1:5180`. Your data stays in plain files next to the app (JSON and Markdown), so you, the page and Claude Code all read and write the same things. The AI features use your Claude subscription through the Claude Code CLI (`claude -p`): no API key and no extra cost.
 
-The repository ships with an **invented demo person (Robin Hale)**, so you can look around before you put in your own data.
+The repository ships with an **invented demo person (Robin Hale)**, so you can look around before you put in your own data. Every screenshot below is that demo.
+
+<p align="center"><img src="docs/images/flow.jpg" alt="How it works: Codex finds the jobs, you choose, Claude Code writes the CV, the app checks it, you apply and prepare" width="100%"></p>
+
+## A look inside
+
+<p align="center"><img src="docs/images/feature-leads.jpg" alt="Leads: decide one job at a time" width="100%"></p>
+<p align="center"><img src="docs/images/feature-analysis.jpg" alt="Position analysis: read a job ad like a recruiter" width="100%"></p>
+<p align="center"><img src="docs/images/feature-cv-check.jpg" alt="CV check: every requirement, proven on the page" width="100%"></p>
+<p align="center"><img src="docs/images/feature-journey.jpg" alt="Journey: the whole search at a glance" width="100%"></p>
+<p align="center"><img src="docs/images/feature-live.jpg" alt="Live mode: a calm screen for the call itself" width="100%"></p>
+<p align="center"><img src="docs/images/feature-stories.jpg" alt="Story bank: the right story for every question" width="100%"></p>
+<p align="center"><img src="docs/images/phones.jpg" alt="On your phone, on your home Wi-Fi" width="100%"></p>
 
 ---
 
@@ -316,3 +337,7 @@ Some forms ask for a link instead of a file. With `cvLink.enabled: true`, **Read
 | PDF not created | `soffice` must be installed (LibreOffice) |
 | A click does not wake Claude Code | the watcher runs only while a Claude Code chat is open in this folder; ask it to start `scripts/leads/watch-requests.sh` |
 | A new window stays white | too many open windows of the app: close some (Chrome allows six connections per site) |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
