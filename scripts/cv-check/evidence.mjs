@@ -83,13 +83,13 @@ export async function findEvidence({ rec, file, check }) {
   const role = { ...rec.result.analysis.role, ...(rec.edits?.role || {}) }
   const T = tokens(gaps.map((g) => `${g.text} ${g.note}`).join(' '))
   const cv = sh('pdftotext', [join(CV_DIR, file), '-'])
-  const nexa = existsSync(REF) ? readFileSync(REF, 'utf8') : ''
+  const companyRef = existsSync(REF) ? readFileSync(REF, 'utf8') : ''
   const past = pastCvLines(file, T); const st = stories(T); const rules = rulesText()
   const position = [`Role: ${role.title} · ${role.company} · level ${role.level} · ${role.location || ''}`, `What they are really hiring for (inference): ${rec.result.analysis.hiringIntent.map((h) => h.text).join(' · ')}`, '', 'Gaps:',
     ...gaps.map((g) => `${g.key} [${g.kind}] ${g.text}${g.note ? ` — check note: ${g.note}` : ''}`)].join('\n')
-  const input = `<position>\n${position}\n</position>\n\n<cv>\n${cv}\n</cv>\n\n<rules>\n${rules}\n</rules>\n\n<company_reference>\n${nexa}\n</company_reference>\n\n<past_cv_lines>\n${past.join('\n')}\n</past_cv_lines>\n\n<stories>\n${st.join('\n')}\n</stories>`
+  const input = `<position>\n${position}\n</position>\n\n<cv>\n${cv}\n</cv>\n\n<rules>\n${rules}\n</rules>\n\n<company_reference>\n${companyRef}\n</company_reference>\n\n<past_cv_lines>\n${past.join('\n')}\n</past_cv_lines>\n\n<stories>\n${st.join('\n')}\n</stories>`
   const r = await claudeJSON(input, { prompt: PROMPT, schema: SCHEMA })
-  const material = norm([rules, nexa, past.join('\n'), st.join('\n'), cv].join('\n'))
+  const material = norm([rules, companyRef, past.join('\n'), st.join('\n'), cv].join('\n'))
   const items = gaps.map((g) => {
     const x = r.structured_output.items.find((i) => i.key === g.key)
     if (!x) return { key: g.key, gap: g.text, kind: g.kind, verdict: 'unanswered', how: '', options: [], question: null }

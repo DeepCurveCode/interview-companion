@@ -59,14 +59,14 @@ function position(rec) {
 export async function letterPoints({ rec }) {
   const t0 = Date.now()
   const cv = cvFor(rec); const bf = companyBrief(rec); const R = rulesText()
-  const nexa = existsSync(REF) ? readFileSync(REF, 'utf8') : ''
+  const companyRef = existsSync(REF) ? readFileSync(REF, 'utf8') : ''
   const brief = bf ? readFileSync(join(BRIEFS, bf), 'utf8').slice(0, 40000) : ''
   const cvText = cv ? pdfText(cv.name) : ''
   const jd = rec.jdText || ''
-  const input = `<position>\n${position(rec)}\n</position>\n\n<jd>\n${jd}\n</jd>\n\n<company_brief>\n${brief}\n</company_brief>\n\n<cv>\n${cvText}\n</cv>\n\n<rules>\n${R.all}\n</rules>\n\n<company_reference>\n${nexa}\n</company_reference>`
+  const input = `<position>\n${position(rec)}\n</position>\n\n<jd>\n${jd}\n</jd>\n\n<company_brief>\n${brief}\n</company_brief>\n\n<cv>\n${cvText}\n</cv>\n\n<rules>\n${R.all}\n</rules>\n\n<company_reference>\n${companyRef}\n</company_reference>`
   const r = await claudeJSON(input, { prompt: load('points-prompt.md'), schema: load('points-schema.json') })
   const P = r.structured_output
-  const material = norm([jd, brief, cvText, R.all, nexa].join('\n').replace(/[*_`]/g, ''))
+  const material = norm([jd, brief, cvText, R.all, companyRef].join('\n').replace(/[*_`]/g, ''))
   const mark = (L) => (L || []).map((s) => ({ ...s, found: material.includes(norm(String(s.quote).replace(/[*_`]/g, '')).replace(/^"|"$/g, '').slice(0, 120)) }))
   const points = { ...P, whyNow: P.whyNow.map((x) => ({ ...x, sources: mark(x.sources) })), proofs: P.proofs.map((x) => ({ ...x, sources: mark(x.sources) })), difference: P.difference.map((x) => ({ ...x, sources: mark(x.sources) })) }
   return { version: 1, at: new Date().toISOString(), required: required(jd), cvFile: cv && cv.name, briefFile: bf, engine: engineOf(r, t0), points }
