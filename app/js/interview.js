@@ -248,8 +248,29 @@ TABV.results = (p) => {
   return `<div class="stack s6">${groups.map((g) => `<section class="card"><div class="card-head"><h2 class="card-title display">${esc(g)}</h2></div><div class="grid g3">${p.results.filter((x) => x.group === g).map((x) => `<div class="card sunk" style="padding:14px"><div class="row between"><span class="mono" style="font-size:var(--fs-24);font-weight:600;color:var(--accent)">${esc(x.value)}</span>${x.pin ? `<span class="truth fact" title="Pinned in Live">pinned</span>` : ''}</div><b style="display:block;margin-top:6px;font-size:var(--fs-14)">${esc(x.label)}</b><p class="muted" style="font-size:var(--fs-13);margin-top:2px">${esc(x.detail)}</p>${src(x.source)}</div>`).join('')}</div></section>`).join('')}
     <section class="card"><div class="card-head"><h2 class="card-title display">Stories chosen for ${esc(p.company)}</h2><a class="btn sm" href="#/stories?for=${p.id}">${icon('library', 'sm')}Story bank</a></div>
       <div class="grid g2">${(p.stories || []).map((s) => `<div class="card sunk"><div class="row between"><b>${esc(s.title)}</b><span class="num faint">${esc(s.period)}</span></div><p style="font-size:var(--fs-14);margin-top:6px">${esc(s.summary)}</p><p class="proof" style="margin-top:8px"><b>Why here · </b>${esc(s.why)}</p>${src(s.source)}</div>`).join('')}</div></section>
+    ${storyDrafts(p)}
     ${refCases(p)}</div>`;
 };
+/* Stories ready to tell (18/12/2026, user request): for each interview, finished drafts of your own deals told for
+   this business. Gaps are filled from your role and the deal type and listed under each story («Filled in — check»),
+   so you can correct them before you tell it. «Use as my version» copies the draft into the story bank (storyNotes)
+   only when you have no version yet. Data: interview.json → storyDrafts [{id, title, use, text, filledIn[], askYou[]}]. */
+const storyDrafts = (p) => {
+  const L = p.storyDrafts || [];
+  const notes = store.get('storyNotes', {});
+  const head = `<div class="card-head"><div><h2 class="card-title display">Stories ready to tell · ${esc(p.company)}</h2><p class="muted" style="font-size:var(--fs-14)">Finished drafts of your deals, told for this business. What I filled in is listed under each story: check it, then make it yours.</p></div><span class="faint">${L.length}</span></div>`;
+  if (!L.length) return `<section class="card">${head}<div class="empty">${icon('pen')}<b>Stories ready to tell: to prepare</b><span>Ask Claude Code to write finished stories from your deals for ${esc(p.company || 'this interview')}.</span></div></section>`;
+  const mins = (t) => { const w = String(t || '').split(/\s+/).filter(Boolean).length; return w ? `~${Math.max(1, Math.round(w / 140 * 2) / 2)} min · ${w} words` : ''; };
+  const card = (d) => { const s = (IC.data.stories || []).find((x) => x.id === d.id); const has = String(notes[d.id] || '').trim();
+    return `<details class="card sunk" style="padding:14px"><summary style="cursor:pointer;list-style:none"><div class="row between" style="align-items:flex-start;gap:10px"><b style="font-size:var(--fs-17)">${esc(d.title)}</b><span class="truth draft">draft</span></div>
+      <p class="faint" style="font-size:var(--fs-13);margin-top:2px">${esc([d.use, s ? [s.size, s.year, { own: 'own deal', team: 'team deal', support: 'support' }[s.role] || s.role].filter(Boolean).join(' · ') : '', mins(d.text)].filter(Boolean).join(' · '))}</p></summary>
+      <div class="answer-body" style="font-size:var(--fs-17);line-height:1.65;margin-top:10px">${String(d.text || '').split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join('')}</div>
+      ${(d.filledIn || []).length ? `<div style="margin-top:10px"><div class="overline" style="color:var(--hypo)">Filled in — check</div><ul class="bullets" style="font-size:var(--fs-14)">${d.filledIn.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${(d.askYou || []).length ? `<div style="margin-top:8px"><div class="overline">Add if you remember</div><ul class="bullets" style="font-size:var(--fs-14)">${d.askYou.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      <div class="row" style="gap:6px;margin-top:10px">${s ? `<button class="btn sm" data-act="openStory" data-id="${esc(d.id)}">${icon('library', 'sm')}The deal in the archive</button>` : ''}${has ? `<button class="btn sm" data-act="openStory" data-id="${esc(d.id)}">${icon('pen', 'sm')}You have a version · open</button>` : `<button class="btn sm primary" data-act="draftToMine" data-id="${esc(d.id)}" data-pid="${esc(p.id)}">${icon('check', 'sm')}Use as my version</button>`}</div></details>`; };
+  return `<section class="card">${head}<div class="stack s3">${L.map(card).join('')}</div></section>`;
+};
+ACT.draftToMine = (el) => { const n = store.get('storyNotes', {}); if (String(n[el.dataset.id] || '').trim()) { IC.toast('You already have a version of this story'); return; } const d = ((IC.pack(el.dataset.pid) || {}).storyDrafts || []).find((x) => x.id === el.dataset.id); if (!d) return; n[el.dataset.id] = d.text; store.set('storyNotes', n); IC.rerender(); IC.toast('Copied into the story bank: edit it there'); };
 /* Reference plays (18/12/2026, user request): public customer stories of a former employer (profile
    outreach.formerEmployers[0]) relevant to this interview's industries and buyers, written as sales plays — study
    material to learn how to present a solution and to recall similar deals of your own. Never told as your deals.

@@ -249,6 +249,7 @@ Every interview has these sections, whatever the role. If one is empty, the app 
 - **Go-to-market → Sales plays**: one per industry, as target · hook · offer · proof · expand.
 - **Go-to-market → Executive scenarios**: the executives you could meet, their situation and your move.
 - **Results & stories → Reference plays**: public customer stories from your former employer (`outreach.formerEmployers[0]` in `profile.json`) that fit this company's industries and buyers. Each one is written as a sales play: situation, solution, result, how to present a story like it, and how it maps to the new role. `yourDeals` lists the deals from your story bank that look similar. Use it as study material only, then tell your own deals. Data: `referenceCases` in `interview.json`.
+- **Results & stories → Stories ready to tell**: finished drafts of your own deals, told for this company's business (about two minutes each). Claude Code writes them from your story bank and fills the gaps from your role and the type of deal; every filled-in point is listed under the story («Filled in — check») with a few questions you can answer to make it truer. «Use as my version» copies a draft into the story bank, only when you have no version of your own yet. Data: `storyDrafts` in `interview.json`.
 
 A question card:
 

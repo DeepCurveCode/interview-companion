@@ -568,5 +568,6 @@
     "file": "file name of the PDF",
     "note": ""
   },
-  "referenceCases": []
+  "referenceCases": [],
+  "storyDrafts": []
 }
