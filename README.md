@@ -96,7 +96,8 @@ npm run setup
 |---|---|
 | `name`, `firstName`, `filePrefix` | your name on the page and in file names (`<filePrefix>_CV_<Company>_<Role>.pdf`) |
 | `folders` | where your files live; relative paths are from the app folder, absolute paths and `~/` work too. Point them at an existing folder (a synced drive, say) if you prefer |
-| `folders.todo` | optional: a Markdown to-do file where the app adds one line per application sent |
+| `folders.todo` | optional: a Markdown to-do file where the app adds one line per application sent ; `todo.heading` and `todo.sentWord` set the wording of those lines |
+| `folders.letterVersions` | the folder, inside the CV folder, where every saved cover letter keeps its previous version |
 | `outreach.hook` | one line about you, used in the LinkedIn messages |
 | `outreach.formerEmployers`, `secondLanguage` | used in the outreach templates |
 | `lanes` | the kinds of role you look for (id → label). Codex tags every lead with one; the feedback counts by them |

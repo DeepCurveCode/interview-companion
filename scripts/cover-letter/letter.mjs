@@ -18,7 +18,7 @@ import { CV_DIR, RULES_FILE, sections, lintRules, figures, allowedByNote, count,
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const APP = resolve(HERE, '..', '..')
-import { BRIEFS_DIR as BRIEFS, COMPANY_REF as REF, NAME as ME, PREFIX } from '../profile.mjs'
+import { BRIEFS_DIR as BRIEFS, COMPANY_REF as REF, NAME as ME, PREFIX, VERSIONS } from '../profile.mjs'
 const load = (n) => readFileSync(join(HERE, n), 'utf8')
 const sh = (cmd, args, o = {}) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 20e6, env: { ...process.env, PATH: `/opt/homebrew/bin:/usr/local/bin:${process.env.PATH || ''}` }, ...o })
 export const nmz = (x) => String(x || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]/g, '')
@@ -166,8 +166,8 @@ export function letterName(rec, style) {
 export function keepVersion(base) {
   const n = new Date(); const two = (x) => String(x).padStart(2, '0')
   const stamp = `${n.getFullYear()}${two(n.getMonth() + 1)}${two(n.getDate())}_${two(n.getHours())}${two(n.getMinutes())}${two(n.getSeconds())}`
-  let dir = join(CV_DIR, '_versions', `${stamp}_${base}`), k = 2
-  while (existsSync(dir)) dir = join(CV_DIR, '_versions', `${stamp}-${k++}_${base}`)
+  let dir = join(CV_DIR, VERSIONS, `${stamp}_${base}`), k = 2
+  while (existsSync(dir)) dir = join(CV_DIR, VERSIONS, `${stamp}-${k++}_${base}`)
   mkdirSync(dir, { recursive: true })
   for (const x of ['.pdf', '.docx']) if (existsSync(join(CV_DIR, base + x))) copyFileSync(join(CV_DIR, base + x), join(dir, base + x))
   return dir.split('/').pop()

@@ -24,6 +24,8 @@ export const COMPANY_REF = folder('companyReference', 'data/Company reference.md
 export const LINKS_DIR = folder('linkedinLinks', 'data/LinkedIn links')
 /** Optional markdown to-do file: the app adds one line there for each application sent. Empty = none. */
 export const TODO_FILE = (profile.folders || {}).todo ? folder('todo', '') : null
+/** Folder (inside the CV folder) where every saved cover letter keeps its previous version. */
+export const VERSIONS = (profile.folders || {}).letterVersions || '_versions'
 export const NAME = profile.name || 'Your Name'
 export const PREFIX = profile.filePrefix || NAME.replace(/\s+/g, '_')
 export const expandHome = expand

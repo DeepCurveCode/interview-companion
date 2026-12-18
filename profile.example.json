@@ -10,8 +10,10 @@
     "cvRules": "data/CV rules/CV_System_Instructions.md",
     "companyReference": "data/Company reference.md",
     "linkedinLinks": "data/LinkedIn links",
-    "todo": ""
+    "todo": "",
+    "letterVersions": "_versions"
   },
+  "todo": { "heading": "## Applications sent (written by the app)", "sentWord": "sent" },
   "outreach": {
     "hook": "Twelve years selling B2B software in Iberia, the last five leading a team of eight account executives.",
     "formerEmployers": ["Lanternfield", "Copperline"],

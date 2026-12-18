@@ -5,12 +5,14 @@
 //   to-do file    one line under «Applications sent» (only if profile.folders.todo is set); content/_state/leads.json: sent.logged
 import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { BRIEFS_DIR, TODO_FILE } from '../profile.mjs'
+import { BRIEFS_DIR, TODO_FILE, profile } from '../profile.mjs'
 
 const put = (f, t) => { writeFileSync(f + '.tmp', t); renameSync(f + '.tmp', f) }
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const workDays = (n) => { const d = new Date(); while (n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return localDay(d) }
-const HEAD = '## Applications sent (written by the app)'
+const T = profile.todo || {} // optional wording of the to-do lines (profile.json → todo: { heading, sentWord })
+const HEAD = T.heading || '## Applications sent (written by the app)'
+const SENT = T.sentWord || 'sent'
 
 /* changes the application record itself (before it is written) */
 export function onApplied(current, next) {
@@ -55,8 +57,8 @@ export function files(root, app, rec, sent) {
     const f = TODO_FILE
     if (f && existsSync(f)) {
       let t = readFileSync(f, 'utf8'); const key = `\`${app.id}\``
-      let lines = t.split('\n').filter((l) => !(l.startsWith('- ') && l.includes(`${key} sent`)))
-      if (sent) { let k = lines.indexOf(HEAD); if (k < 0) { lines = [...lines.join('\n').trimEnd().split('\n'), '', HEAD, '']; k = lines.length - 2 } lines.splice(k + 2, 0, `- ${day} · ${app.company}, ${app.role}: ${key} sent${what ? ` (${what})` : ''}.`) }
+      let lines = t.split('\n').filter((l) => !(l.startsWith('- ') && l.includes(`${key} ${SENT}`)))
+      if (sent) { let k = lines.indexOf(HEAD); if (k < 0) { lines = [...lines.join('\n').trimEnd().split('\n'), '', HEAD, '']; k = lines.length - 2 } lines.splice(k + 2, 0, `- ${day} · ${app.company}, ${app.role}: ${key} ${SENT}${what ? ` (${what})` : ''}.`) }
       put(f, lines.join('\n').trimEnd() + '\n'); out.push('to-do')
     }
   } catch (e) { out.push('to-do not updated: ' + e.message) }

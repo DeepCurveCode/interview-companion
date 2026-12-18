@@ -409,10 +409,10 @@ export default function jobSearchApi() {
                 })
                 return send(res, 200, { ok: true, choice: next.choice ?? null, asked: next.asked ?? null })
               }
-              // saved versions of a letter: CV & Cover Letter/_versioni/<date>_<time>_<name>/ (made by every save and restore)
+              // saved versions of a letter: <CV folder>/<profile.folders.letterVersions>/<date>_<time>_<name>/ (made by every save and restore)
               if (url === '/api/letter-versions' || url === '/api/letter-restore') {
                 if (!okFile(body.file)) return send(res, 400, { error: 'Not a cover letter' })
-                const base = body.file.replace(/\.pdf$/i, ''); const vdir = join(cvDir, '_versioni')
+                const base = body.file.replace(/\.pdf$/i, ''); const vdir = join(cvDir, P.VERSIONS)
                 const list = existsSync(vdir) ? readdirSync(vdir).filter((d) => d.endsWith('_' + base) && existsSync(join(vdir, d, base + '.pdf'))).sort().reverse()
                   .map((d) => { const m = d.match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(?:\d{2}(?:-\d+)?)?_/); return { dir: d, at: m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}` : d.slice(0, 8), hasDocx: existsSync(join(vdir, d, base + '.docx')) } }) : []
                 if (url === '/api/letter-versions') return send(res, 200, list)
