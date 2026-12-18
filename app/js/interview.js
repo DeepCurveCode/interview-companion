@@ -131,9 +131,20 @@ TABV.people = (p) => `<div class="stack s6">${(p.people || []).map((x) => `<sect
     ${(x.avoid || []).length ? `<div class="overline" style="margin:16px 0 8px;color:var(--verify)">Avoid</div><ul class="bullets minus">${x.avoid.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div></div></section>`).join('')}</div>`;
 
 /* ---------------- Go-to-market */
+/* Standard chapters (18/12/2026): every interview has industries in the role's territory,
+   sales plays by industry and executive scenarios. Missing ones are added with a "to prepare" card. */
+const GTM_STD = [
+  { id: 'industries', label: 'Industries', hint: (t) => `Where the role sells${t ? ': ' + t : ''}`, what: 'For each industry that matters in the territory: why now, use cases, who buys, what they measure, what blocks them, regulation, discovery questions, named customers.' },
+  { id: 'plays', label: 'Sales plays', hint: () => 'By industry: target, hook, offer, proof, expand', what: 'One play per industry: target accounts, the hook, the offer (pilot, scope), the architecture or product, the proof (a public reference), how it expands.' },
+  { id: 'scenarios', label: 'Executive scenarios', hint: () => 'Who, the situation, your move', what: 'Four or five executives you could meet in the territory (CEO of a bank, COO of a retailer…): their situation and what you would propose.' },
+];
 TABV.gtm = (p) => {
-  const g = p.gtm || {}; const ch = IC.route.q.ch || g.chapters?.[0]?.id || 'overview';
+  const g0 = p.gtm || {}; const terr = g0.territory || '';
+  const have = new Set((g0.chapters || []).map((c) => c.id));
+  const g = { ...g0, chapters: [...(g0.chapters || []).map((c) => { const s = GTM_STD.find((x) => x.id === c.id); return s && terr && c.id === 'industries' ? { ...c, hint: s.hint(terr) } : c; }), ...GTM_STD.filter((s) => !have.has(s.id)).map((s) => ({ id: s.id, label: s.label, hint: s.hint(terr) }))] };
+  const ch = IC.route.q.ch || g.chapters?.[0]?.id || 'overview';
   const blocks = (g.blocks || []).filter((b) => b.chapter === ch);
+  const std = GTM_STD.find((s) => s.id === ch);
   const block = (b) => {
     const draft = IC.isUnverified(b.tag) && b.tag === 'draft';
     let inner = '';
@@ -151,7 +162,7 @@ TABV.gtm = (p) => {
       ${b.note ? `<p class="note" style="margin-top:12px">${esc(b.note)}</p>` : ''}${b.proof ? `<p class="proof" style="margin-top:10px"><b>Your proof · </b>${esc(b.proof)}</p>` : ''}${src(b.source)}</section>`;
   };
   return `<div class="gtm-layout"><nav class="chapter-nav" aria-label="Chapters">${(g.chapters || []).map((c) => `<button data-act="gtmCh" data-pid="${p.id}" data-ch="${c.id}" aria-pressed="${c.id === ch}"><b>${esc(c.label)}${c.id === 'numbers' && g.model ? ` <span class="edit-tag">${icon('pen', 'sm')}editable</span>` : ''}</b><span>${esc(c.hint)}</span></button>`).join('')}</nav>
-    <div class="stack s6">${ch !== 'numbers' && g.model ? `<button class="model-callout" data-act="gtmCh" data-pid="${p.id}" data-ch="numbers">${icon('pen')}<span><b>Editable numbers model</b><span>Team, quota, deal size, win rate → pipeline, customers, cost and the path to the regional goal. Change any input and everything recalculates.</span></span>${icon('right')}</button>` : ''}${ch === 'numbers' ? IC.simulator(p) : ''}${blocks.map(block).join('')}${!blocks.length && ch !== 'numbers' ? `<div class="empty">${icon('compass')}<b>No blocks in this chapter</b></div>` : ''}</div></div>`;
+    <div class="stack s6">${ch !== 'numbers' && g.model ? `<button class="model-callout" data-act="gtmCh" data-pid="${p.id}" data-ch="numbers">${icon('pen')}<span><b>Editable numbers model</b><span>Team, quota, deal size, win rate → pipeline, customers, cost and the path to the regional goal. Change any input and everything recalculates.</span></span>${icon('right')}</button>` : ''}${ch === 'numbers' ? IC.simulator(p) : ''}${blocks.map(block).join('')}${!blocks.length && ch !== 'numbers' ? (std ? `<div class="empty">${icon('compass')}<b>${esc(std.label)}: to prepare${terr ? ' for ' + esc(terr) : ''}</b><span>${esc(std.what)} Ask Claude Code to prepare this chapter for ${esc(p.company || 'this company')}.</span></div>` : `<div class="empty">${icon('compass')}<b>No blocks in this chapter</b></div>`) : ''}</div></div>`;
 };
 ACT.gtmCh = (el) => IC.go(`#/i/${el.dataset.pid}/gtm?ch=${el.dataset.ch}`);
 
@@ -236,7 +247,26 @@ TABV.results = (p) => {
   const groups = [...new Set((p.results || []).map((x) => x.group))];
   return `<div class="stack s6">${groups.map((g) => `<section class="card"><div class="card-head"><h2 class="card-title display">${esc(g)}</h2></div><div class="grid g3">${p.results.filter((x) => x.group === g).map((x) => `<div class="card sunk" style="padding:14px"><div class="row between"><span class="mono" style="font-size:var(--fs-24);font-weight:600;color:var(--accent)">${esc(x.value)}</span>${x.pin ? `<span class="truth fact" title="Pinned in Live">pinned</span>` : ''}</div><b style="display:block;margin-top:6px;font-size:var(--fs-14)">${esc(x.label)}</b><p class="muted" style="font-size:var(--fs-13);margin-top:2px">${esc(x.detail)}</p>${src(x.source)}</div>`).join('')}</div></section>`).join('')}
     <section class="card"><div class="card-head"><h2 class="card-title display">Stories chosen for ${esc(p.company)}</h2><a class="btn sm" href="#/stories?for=${p.id}">${icon('library', 'sm')}Story bank</a></div>
-      <div class="grid g2">${(p.stories || []).map((s) => `<div class="card sunk"><div class="row between"><b>${esc(s.title)}</b><span class="num faint">${esc(s.period)}</span></div><p style="font-size:var(--fs-14);margin-top:6px">${esc(s.summary)}</p><p class="proof" style="margin-top:8px"><b>Why here · </b>${esc(s.why)}</p>${src(s.source)}</div>`).join('')}</div></section></div>`;
+      <div class="grid g2">${(p.stories || []).map((s) => `<div class="card sunk"><div class="row between"><b>${esc(s.title)}</b><span class="num faint">${esc(s.period)}</span></div><p style="font-size:var(--fs-14);margin-top:6px">${esc(s.summary)}</p><p class="proof" style="margin-top:8px"><b>Why here · </b>${esc(s.why)}</p>${src(s.source)}</div>`).join('')}</div></section>
+    ${refCases(p)}</div>`;
+};
+/* Reference plays (18/12/2026, user request): public customer stories of a former employer (profile
+   outreach.formerEmployers[0]) relevant to this interview's industries and buyers, written as sales plays — study
+   material to learn how to present a solution and to recall similar deals of your own. Never told as your deals.
+   Standard in every interview: empty → "to prepare". Data: interview.json → referenceCases. */
+const refCases = (p) => {
+  const L = p.referenceCases || [];
+  const emp = ((IC.profile?.() || {}).outreach?.formerEmployers || [])[0] || '';
+  const T = `${emp ? emp + ' reference' : 'Reference'} plays`;
+  const head = `<div class="card-head"><div><h2 class="card-title display">${esc(T)}</h2><p class="muted" style="font-size:var(--fs-14)">Public ${esc(emp ? emp + ' ' : '')}customer stories for these industries and buyers: how the solution is presented, to recall a deal of yours that fits. Study material — tell your own deals.</p></div><span class="faint">${L.length}</span></div>`;
+  if (!L.length) return `<section class="card">${head}<div class="empty">${icon('library')}<b>${esc(T)}: to prepare</b><span>Ask Claude Code to find public ${esc(emp ? emp + ' ' : '')}customer stories for ${esc(p.company || 'this company')}'s industries and match them to your own deals.</span></div></section>`;
+  const card = (c) => `<details class="card sunk" style="padding:14px"><summary style="cursor:pointer;list-style:none"><div class="row between"><b>${esc(c.customer)}</b><span class="truth inference">${esc(c.industry)}</span></div><p class="faint" style="font-size:var(--fs-13);margin-top:2px">${esc([c.customerType, c.country, c.year].filter(Boolean).join(' · '))}</p><p style="font-size:var(--fs-14);margin-top:6px">${esc(c.situation)}</p></summary>
+    <div class="stack s3" style="margin-top:10px"><p style="font-size:var(--fs-14)"><b>Solution · </b>${esc(c.solution)}</p><p style="font-size:var(--fs-14)"><b>Result · </b>${esc(c.result)}</p>
+    ${(c.howToPresent || []).length ? `<div><div class="overline">How to present a story like this</div><ol class="bullets" style="font-size:var(--fs-14)">${c.howToPresent.map((l) => `<li>${esc(l)}</li>`).join('')}</ol></div>` : ''}
+    ${c.bridgeToRole ? `<p class="proof"><b>For this role · </b>${esc(c.bridgeToRole)}</p>` : ''}
+    ${(c.yourDeals || []).length ? `<div><div class="overline">Your deals that may fit</div><ul class="bullets" style="font-size:var(--fs-14)">${c.yourDeals.map((d) => `<li><a href="#/stories?for=${p.id}">${esc(d.title)}</a>${d.why ? ` <span class="faint">— ${esc(d.why)}</span>` : ''}</li>`).join('')}</ul></div>` : ''}
+    ${c.source ? `<p class="faint" style="font-size:var(--fs-13)"><a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.sourceTitle || c.source)}</a></p>` : ''}</div></details>`;
+  return `<section class="card">${head}<div class="grid g2">${L.map(card).join('')}</div></section>`;
 };
 
 /* ---------------- Ask them */

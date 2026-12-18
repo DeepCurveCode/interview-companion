@@ -181,6 +181,21 @@
         "hint": "Sales motions, offers, partners"
       },
       {
+        "id": "industries",
+        "label": "Industries",
+        "hint": "Where the role sells: industries in the territory"
+      },
+      {
+        "id": "plays",
+        "label": "Sales plays",
+        "hint": "By industry: target, hook, offer, proof, expand"
+      },
+      {
+        "id": "scenarios",
+        "label": "Executive scenarios",
+        "hint": "Who, the situation, your move"
+      },
+      {
         "id": "plan",
         "label": "Plan",
         "hint": "90 days, twelve months, signals, risks, what to ask"
@@ -488,7 +503,8 @@
           "The internal data you need."
         ]
       }
-    ]
+    ],
+    "territory": "The territory of the role (e.g. EMEA, Southern Europe, Spain and Italy)"
   },
   "people": [
     {
@@ -551,5 +567,6 @@
     "label": "CV sent",
     "file": "file name of the PDF",
     "note": ""
-  }
+  },
+  "referenceCases": []
 }
