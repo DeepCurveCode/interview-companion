@@ -1,0 +1,12 @@
+# Dependencies and builds
+node_modules/
+dist/
+.DS_Store
+
+# Your own data never goes into git: the app writes it here.
+# (npm run demo fills these folders with the invented demo person)
+content/*
+!content/_template/
+data/
+profile.json
+.remote-pin

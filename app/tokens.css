@@ -1,0 +1,139 @@
+/* Interview Companion — design tokens
+   Light is the default; dark applies with [data-theme="dark"] on <html>,
+   or automatically with prefers-color-scheme when data-theme="system".
+   All text/ground pairs below pass WCAG AA (4.5:1) at body size. */
+
+:root {
+  /* ---------- Type ---------- */
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;   /* headings, company names */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; /* every number the user quotes */
+
+  --fs-11: 0.6875rem;  /* overline labels, uppercase, +0.08em */
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;   /* dense UI */
+  --fs-15: 0.9375rem;  /* body default */
+  --fs-17: 1.0625rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-30: 1.875rem;   /* page titles (display) */
+  --fs-40: 2.5rem;     /* workspace company name */
+  --fs-live: clamp(1.25rem, 1rem + 1.1vw, 1.875rem); /* live bullets: 20–30px */
+  --fs-live-num: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+
+  --lh-tight: 1.15;
+  --lh-snug: 1.35;
+  --lh-body: 1.55;
+
+  /* ---------- Space (4px base) ---------- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* ---------- Radius ---------- */
+  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px;
+
+  /* ---------- Layout ---------- */
+  --rail-w: 240px;
+  --rail-w-compact: 72px;
+  --content-max: 1180px;
+  --tap: 44px; /* minimum touch target */
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms;
+
+  /* ---------- Colour: light ---------- */
+  --bg: #F6F3EE;          /* warm paper */
+  --surface: #FFFFFF;
+  --surface-2: #FBF9F6;
+  --sunken: #EFEAE3;
+  --ink: #1D1B18;
+  --ink-2: #4F4943;       /* secondary text, 8.3:1 on bg */
+  --ink-3: #6B645C;       /* tertiary / labels, 5.2:1 on bg */
+  --line: #E4DED5;
+  --line-strong: #CEC6BA;
+  --focus: #1F5FBF;
+
+  --accent: #A9482A;      /* terracotta: actions, current place. 5.6:1 on white */
+  --accent-hover: #8F3A20;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #F7E7DF;
+
+  --live: #0E6656;        /* live mode / "on air" */
+  --live-soft: #DCEFE9;
+  --live-ink: #FFFFFF;
+
+  /* Truth language — shape + colour, never colour alone */
+  --fact: #1E7348;        /* ● verified fact, approved answer, won  */
+  --fact-soft: #E2F2E8;
+  --inference: #3A57A6;   /* ◐ inference                            */
+  --inference-soft: #E6ECF8;
+  --hypo: #8A5300;        /* ○ hypothesis / assessment / draft (dashed) */
+  --hypo-line: #D29B3C;
+  --hypo-soft: #FBF1DC;
+  --verify: #B0322A;      /* ? to verify / gap / lost               */
+  --verify-soft: #FBE6E3;
+
+  --neutral-soft: #ECE7E0;
+
+  --shadow-1: 0 1px 2px rgba(40, 30, 20, .06), 0 1px 1px rgba(40, 30, 20, .04);
+  --shadow-2: 0 4px 16px rgba(40, 30, 20, .08), 0 1px 3px rgba(40, 30, 20, .06);
+  --shadow-3: 0 18px 50px rgba(40, 30, 20, .18), 0 4px 12px rgba(40, 30, 20, .08);
+  --scrim: rgba(29, 27, 24, .38);
+}
+
+:root[data-theme="dark"] {
+  --bg: #151412;
+  --surface: #1E1C19;
+  --surface-2: #232120;
+  --sunken: #100F0D;
+  --ink: #F2EEE8;
+  --ink-2: #C9C1B6;
+  --ink-3: #A79E93;
+  --line: #34302B;
+  --line-strong: #4A443D;
+  --focus: #8DB4FF;
+
+  --accent: #EE9670;
+  --accent-hover: #F5AE8E;
+  --accent-ink: #1B0F09;
+  --accent-soft: #3A2419;
+
+  --live: #5CC9B1;
+  --live-soft: #13332C;
+  --live-ink: #06201A;
+
+  --fact: #6BCB95;
+  --fact-soft: #16301F;
+  --inference: #9DB3F2;
+  --inference-soft: #1C2540;
+  --hypo: #EDBB62;
+  --hypo-line: #A97E2E;
+  --hypo-soft: #34280F;
+  --verify: #F59A8F;
+  --verify-soft: #3A1B18;
+  --neutral-soft: #2A2724;
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 4px 16px rgba(0,0,0,.35);
+  --shadow-3: 0 18px 50px rgba(0,0,0,.55);
+  --scrim: rgba(0,0,0,.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --bg: #151412; --surface: #1E1C19; --surface-2: #232120; --sunken: #100F0D;
+    --ink: #F2EEE8; --ink-2: #C9C1B6; --ink-3: #A79E93; --line: #34302B; --line-strong: #4A443D; --focus: #8DB4FF;
+    --accent: #EE9670; --accent-hover: #F5AE8E; --accent-ink: #1B0F09; --accent-soft: #3A2419;
+    --live: #5CC9B1; --live-soft: #13332C; --live-ink: #06201A;
+    --fact: #6BCB95; --fact-soft: #16301F; --inference: #9DB3F2; --inference-soft: #1C2540;
+    --hypo: #EDBB62; --hypo-line: #A97E2E; --hypo-soft: #34280F; --verify: #F59A8F; --verify-soft: #3A1B18;
+    --neutral-soft: #2A2724;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.4); --shadow-2: 0 4px 16px rgba(0,0,0,.35); --shadow-3: 0 18px 50px rgba(0,0,0,.55); --scrim: rgba(0,0,0,.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; }
+}

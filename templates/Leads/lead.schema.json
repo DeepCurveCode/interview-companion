@@ -1,0 +1,173 @@
+{
+  "$comment": "One lead = one file, written once by the lead finder (Codex) in <leads folder>/inbox/<id>.json. The app never edits these files: the user's decisions live in content/_state/leads.json. The job ad text goes next to it as <id>.jd.md (written by Claude Code or by the finder).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "company",
+    "title",
+    "url",
+    "source",
+    "location",
+    "workMode",
+    "foundAt",
+    "foundBy",
+    "runId",
+    "postedAt",
+    "postedText",
+    "checkedAt",
+    "adOpen",
+    "why",
+    "watch",
+    "lane"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "company-title, lower case"
+    },
+    "company": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "description": "exactly as in the ad"
+    },
+    "url": {
+      "type": "string",
+      "description": "the company's own page for this ad (not a search page)"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "company-careers",
+        "ats",
+        "job-board",
+        "recruiter",
+        "other"
+      ]
+    },
+    "location": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "as written in the ad"
+    },
+    "workMode": {
+      "type": "string",
+      "enum": [
+        "on-site",
+        "hybrid",
+        "remote",
+        "not-stated"
+      ]
+    },
+    "foundAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "foundBy": {
+      "type": "string",
+      "enum": [
+        "codex",
+        "user",
+        "claude-code"
+      ]
+    },
+    "runId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "postedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "only if the ad states a date; never guessed"
+    },
+    "postedText": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "what the page says, e.g. '2 days ago'"
+    },
+    "checkedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "adOpen": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "null = could not tell"
+    },
+    "why": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/point"
+      }
+    },
+    "watch": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/point"
+      }
+    },
+    "lane": {
+      "type": "string",
+      "description": "the kind of role: one of the ids in profile.json \"lanes\" (these four are the defaults)",
+      "examples": [
+        "sales-leadership",
+        "enterprise-ae",
+        "gtm-country-ai",
+        "other"
+      ]
+    },
+    "urlKind": {
+      "type": "string",
+      "enum": [
+        "company",
+        "ats",
+        "copy"
+      ],
+      "description": "optional: copy = only a copy of the ad, not where you apply"
+    },
+    "advice": {
+      "type": "object",
+      "description": "optional, written only by Claude Code: say yes|maybe|no, why"
+    },
+    "form": {
+      "type": "object",
+      "description": "optional, written only by Claude Code: the application form. url (or null), letter no|optional|required|unknown, asks (other questions, short), checkedAt"
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "quote"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "quote": {
+          "type": "string",
+          "description": "copied word for word from the .jd.md; code checks it"
+        }
+      }
+    }
+  }
+}

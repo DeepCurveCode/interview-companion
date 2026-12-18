@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subject", "greeting", "paragraphs", "close"],
+  "properties": {
+    "subject": { "type": "string" },
+    "greeting": { "type": "string" },
+    "paragraphs": { "type": "array", "items": { "type": "string" } },
+    "close": { "type": "string" }
+  }
+}

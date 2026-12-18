@@ -1,0 +1,115 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["role", "summary", "responsibilities", "requirements", "skills", "keywords", "blockers", "hiringIntent", "company"],
+  "properties": {
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "company", "team", "reportsTo", "level", "manages", "location", "workMode", "travel", "languages", "salary", "employmentType"],
+      "properties": {
+        "title": { "type": "string" },
+        "company": { "type": "string" },
+        "team": { "type": ["string", "null"] },
+        "reportsTo": { "type": ["string", "null"] },
+        "level": { "type": "string", "enum": ["individual-contributor", "first-line-manager", "senior-manager", "director", "executive", "unclear"] },
+        "manages": { "type": ["string", "null"], "description": "Who the role manages, as written (e.g. 'a pod of Enterprise AEs'); null for an individual contributor" },
+        "location": { "type": ["string", "null"] },
+        "workMode": { "type": "string", "enum": ["on-site", "hybrid", "remote", "unclear"] },
+        "travel": { "type": ["string", "null"] },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "salary": { "type": ["string", "null"], "description": "Only if the JD states it, copied as written" },
+        "employmentType": { "type": ["string", "null"] }
+      }
+    },
+    "summary": { "type": "string", "description": "One plain sentence: what this person will do and for whom" },
+    "responsibilities": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "quote", "kind", "category"],
+        "properties": {
+          "text": { "type": "string" },
+          "quote": { "type": "string" },
+          "kind": { "type": "string", "enum": ["must", "nice"] },
+          "category": { "type": "string", "enum": ["experience", "skill", "tool", "domain", "education", "certification", "language", "eligibility", "other"] }
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hard", "soft", "tools"],
+      "properties": {
+        "hard": { "type": "array", "items": { "$ref": "#/$defs/named" } },
+        "soft": { "type": "array", "items": { "$ref": "#/$defs/named" } },
+        "tools": { "type": "array", "items": { "$ref": "#/$defs/named" } }
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["term", "variants", "group"],
+        "properties": {
+          "term": { "type": "string" },
+          "variants": { "type": "array", "items": { "type": "string" }, "description": "Other spellings that appear in the JD (plural, abbreviation)" },
+          "group": { "type": "string", "enum": ["role", "sales-motion", "product-domain", "skill", "tool-method", "market", "other"] }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "quote", "kind"],
+        "properties": {
+          "text": { "type": "string" },
+          "quote": { "type": "string" },
+          "kind": { "type": "string", "enum": ["location", "work-authorization", "language", "certification", "travel", "experience-years", "other"] }
+        }
+      }
+    },
+    "hiringIntent": {
+      "type": "array",
+      "description": "INFERRED: the business problems this hire must solve. Each one cites the JD phrases it is based on.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "basis"],
+        "properties": {
+          "text": { "type": "string" },
+          "basis": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "company": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["about", "product", "signals"],
+      "properties": {
+        "about": { "type": ["string", "null"] },
+        "product": { "type": ["string", "null"] },
+        "signals": { "type": "array", "items": { "$ref": "#/$defs/item" }, "description": "What the JD reveals about culture, values or how they work" }
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "quote"],
+      "properties": { "text": { "type": "string" }, "quote": { "type": "string" } }
+    },
+    "named": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "quote"],
+      "properties": { "name": { "type": "string" }, "quote": { "type": "string" } }
+    }
+  }
+}

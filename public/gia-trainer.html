@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIA Trainer</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#17202e;--muted:#5d6878;--line:#d9dee6;--accent:#1f3864;--accent-ink:#fff;--ok:#18794e;--bad:#b42318;--soft:#e9eef7}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b212b;--ink:#e8ecf2;--muted:#9aa5b5;--line:#2e3744;--accent:#8fb0ea;--accent-ink:#10151d;--ok:#5fd09a;--bad:#ff8a7d;--soft:#232c3a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px}.muted{color:var(--muted)}small{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.grid .card{margin:0;display:flex;flex-direction:column;gap:8px}
+button{font:inherit;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=number]{font:inherit;width:74px;padding:6px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.timer{font:600 22px/1 ui-monospace,Menlo,monospace}
+.timer.low{color:var(--bad)}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.progress div{height:100%;background:var(--accent);width:100%}
+.stage{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
+.stim{font-size:30px;font-weight:600}
+.opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.opts button{min-width:92px;font-size:22px;padding:14px 20px;position:relative}
+.opts button kbd{position:absolute;top:3px;right:6px;font:11px ui-monospace,monospace;color:var(--muted)}
+.pairs{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.pair{display:flex;flex-direction:column;gap:10px}
+.pairs .pair:has(small){flex-direction:row;align-items:center;gap:14px;padding:12px 16px;border:1px dashed var(--line);border-radius:12px}
+.pairs .pair small{writing-mode:vertical-rl;transform:rotate(180deg)}
+.pairs:has(.pair small){flex-direction:column;align-items:center;gap:14px}
+.cell{width:74px;height:74px;border:2px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 42px/1 Arial,sans-serif;background:var(--soft)}
+.cell span{display:inline-block}
+.fb{font-weight:600;min-height:28px}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--soft);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:24px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tablewrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild }
+const rnd = (n) => Math.floor(Math.random() * n)
+const pick = (a) => a[rnd(a.length)]
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]] } return a }
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('gia:' + k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('gia:' + k, JSON.stringify(v)) } catch {} },
+}
+
+/* ---------- question generators ---------- */
+const NAMES = ['Tom', 'Anna', 'Fred', 'Mary', 'Bill', 'Jane', 'Pete', 'Sue', 'Jack', 'Kate', 'Sam', 'Lucy', 'Bob', 'Emma', 'Dave', 'Liz']
+const ADJ = [['taller', 'shorter', 'tall'], ['heavier', 'lighter', 'heavy'], ['stronger', 'weaker', 'strong'], ['faster', 'slower', 'fast'], ['older', 'younger', 'old'], ['happier', 'sadder', 'happy'], ['brighter', 'duller', 'bright'], ['richer', 'poorer', 'rich']]
+function genReasoning() {
+  const [a, b] = shuffle(NAMES).slice(0, 2)
+  const [more, less, base] = pick(ADJ)
+  const form = rnd(4)
+  let statement, top // top = the one who is "more"
+  if (form === 0) { statement = `${a} is ${more} than ${b}.`; top = a }
+  else if (form === 1) { statement = `${a} is ${less} than ${b}.`; top = b }
+  else if (form === 2) { statement = `${a} is not as ${base} as ${b}.`; top = b }
+  else { statement = `${b} is not as ${base} as ${a}.`; top = a }
+  const askMore = rnd(2) === 0
+  const answer = askMore ? top : (top === a ? b : a)
+  return {
+    first: `<div class="stim">${statement}</div>`,
+    html: `<div class="stim">Who is ${askMore ? more : less}?</div>`,
+    options: shuffle([a, b]).map((n, i) => ({ label: n, value: n, key: String(i + 1) })),
+    answer, text: `${statement} Who is ${askMore ? more : less}?`,
+  }
+}
+
+const LOOK = { b: 'dpqh', d: 'bqpa', p: 'qbdg', q: 'pgdb', n: 'mhur', m: 'nwrh', h: 'nbkr', i: 'ljt', l: 'itj', j: 'ilg', u: 'vnw', v: 'uwy', w: 'vmu', c: 'eoa', e: 'coa', o: 'ceq', a: 'eod', g: 'qyj', y: 'gvj', r: 'nmt', t: 'fli', f: 'tlk', k: 'hxf', x: 'kzy', s: 'zec', z: 'sxn' }
+function genPerceptual() {
+  const letters = shuffle(Object.keys(LOOK)).slice(0, 4)
+  let count = 0
+  const pairs = letters.map((l) => {
+    const same = rnd(2) === 0
+    if (same) count++
+    const low = same ? l : pick(LOOK[l].split(''))
+    return `<div class="pair"><div class="cell">${l.toUpperCase()}</div><div class="cell">${low}</div></div>`
+  })
+  return {
+    html: `<div class="pairs">${pairs.join('')}</div>`,
+    options: [0, 1, 2, 3, 4].map((n) => ({ label: n, value: n, key: String(n) })),
+    answer: count, text: pairs.join(' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+  }
+}
+
+function genNumber() {
+  let a, b, c
+  do {
+    b = 4 + rnd(24)
+    a = b - (1 + rnd(9)); c = b + (1 + rnd(9))
+  } while (a < 1 || c - b === b - a)
+  const answer = c - b > b - a ? c : a
+  return {
+    html: '<div class="muted">Which number is furthest from the middle one?</div>',
+    options: shuffle([a, b, c]).map((n, i) => ({ label: n, value: n, key: String(i + 1) })),
+    answer, text: `${a}, ${b}, ${c}`,
+  }
+}
+
+const WORDS = [['big', 'large'], ['small', 'tiny'], ['hot', 'cold'], ['happy', 'glad'], ['begin', 'start'], ['finish', 'end'], ['buy', 'sell'], ['fast', 'quick'], ['up', 'down'], ['wet', 'dry'], ['shout', 'yell'], ['sofa', 'couch'], ['road', 'street'], ['doctor', 'nurse'], ['apple', 'pear'], ['dog', 'cat'], ['river', 'stream'], ['rich', 'wealthy'], ['hard', 'soft'], ['open', 'shut'], ['laugh', 'cry'], ['knife', 'fork'], ['shirt', 'blouse'], ['car', 'lorry'], ['brave', 'bold'], ['ill', 'sick'], ['silent', 'quiet'], ['win', 'lose'], ['push', 'pull'], ['early', 'late'], ['smart', 'clever'], ['angry', 'cross'], ['gift', 'present'], ['odd', 'strange'], ['halt', 'stop'], ['north', 'south'], ['king', 'queen'], ['pen', 'pencil'], ['sea', 'ocean'], ['night', 'day'], ['rug', 'carpet'], ['mend', 'repair'], ['thin', 'slim'], ['true', 'false'], ['sugar', 'honey'], ['walk', 'stroll'], ['ask', 'answer'], ['piano', 'violin'], ['lamp', 'torch'], ['wood', 'timber'], ['hate', 'love'], ['guess', 'estimate'], ['boat', 'ship'], ['smile', 'grin'], ['empty', 'full'], ['often', 'seldom'], ['chair', 'stool'], ['hill', 'mountain'], ['tidy', 'neat'], ['error', 'mistake']]
+function genWord() {
+  const [p, q] = shuffle(WORDS).slice(0, 2)
+  const odd = pick(q)
+  return {
+    html: '<div class="muted">Which word is the odd one out?</div>',
+    options: shuffle([p[0], p[1], odd]).map((w, i) => ({ label: w, value: w, key: String(i + 1) })),
+    answer: odd, text: `${p[0]} / ${p[1]} / ${odd}`, explain: `«${p[0]}» and «${p[1]}» go together.`,
+  }
+}
+
+function genSpatial() {
+  // Only letters that a mirror changes: Q and L are left out, because a mirrored Q or L
+  // looks like a rotated one and the question would have no clear answer.
+  const L = pick(['R', 'F', 'G', 'P', 'J'])
+  let count = 0
+  const verdicts = []
+  const cell = (rot, flip) => `<div class="cell"><span style="transform:rotate(${rot}deg) scaleX(${flip ? -1 : 1})">${L}</span></div>`
+  const solved = []
+  const pairs = [1, 2].map((n) => {
+    const same = rnd(2) === 0
+    if (same) count++
+    verdicts.push(`pair ${n}: ${same ? 'same (only rotated)' : 'mirrored'}`)
+    const r1 = rnd(4) * 90
+    // The solution turns the second letter to the angle of the first one: if it is mirrored, it still looks different.
+    solved.push(`<div class="pair"><small>Pair ${n}</small>${cell(r1, false)}${cell(r1, !same)}<b class="${same ? 'ok' : 'bad'}">${same ? 'uguali' : 'allo specchio'}</b></div>`)
+    return `<div class="pair"><small>Pair ${n}</small>${cell(r1, false)}${cell(rnd(4) * 90, !same)}</div>`
+  })
+  return {
+    html: `<div class="muted">In how many pairs are the two letters the same? Rotated counts as the same; mirrored does not.</div><div class="pairs">${pairs.join('')}</div>`,
+    options: [0, 1, 2].map((n) => ({ label: n, value: n, key: String(n) })),
+    answer: count, text: `Letter ${L}`, explain: verdicts.join(' · ') + '.',
+    solution: `<p class="muted" style="margin:0">La seconda lettera girata come la prima:</p><div class="pairs">${solved.join('')}</div>`,
+  }
+}
+
+const TESTS = [
+  { id: 'reasoning', name: 'Reasoning', secs: 300, gen: genReasoning, about: 'Leggi una frase che confronta due persone. Premi Spazio: la frase sparisce e arriva la domanda. Scegli il nome giusto.' },
+  { id: 'perceptual', name: 'Perceptual Speed', secs: 240, gen: genPerceptual, about: 'Quattro coppie: una lettera maiuscola sopra e una minuscola sotto. Conta in quante coppie è la stessa lettera (da 0 a 4).' },
+  { id: 'number', name: 'Number Speed & Accuracy', secs: 120, gen: genNumber, about: 'Tre numeri. Trova il più alto e il più basso, poi scegli quello dei due che è più lontano dal numero di mezzo.' },
+  { id: 'word', name: 'Word Meaning', secs: 180, gen: genWord, about: 'Tre parole. Due sono legate (stesso significato, opposti o stessa famiglia). Scegli quella che non c\'entra.' },
+  { id: 'spatial', name: 'Spatial Visualisation', secs: 120, gen: genSpatial, about: 'Due coppie, una sopra l\'altra, ognuna nel suo riquadro: guarda le due lettere affiancate. Sono uguali se basta ruotarle; sono diverse se una è allo specchio. Conta le coppie uguali (0, 1 o 2). Trucco: ruota a mente la seconda finché la gamba (o la pancia) punta come nella prima; se finisce dalla parte opposta, è allo specchio.' },
+]
+const secsFor = (t) => store.get('secs', {})[t.id] || t.secs
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+/* ---------- screens ---------- */
+const app = document.getElementById('app')
+let keyHandler = null
+document.addEventListener('keydown', (e) => { if (keyHandler && !e.metaKey && !e.ctrlKey && e.target.tagName !== 'INPUT') keyHandler(e) })
+let tick = null
+function show(node) { clearInterval(tick); keyHandler = null; app.replaceChildren(node); window.scrollTo(0, 0) }
+
+function home() {
+  const el = $(`<div>
+    <h1>GIA Trainer</h1>
+    <p class="muted">Allenamento sul formato del Thomas GIA: cinque prove brevi a tempo. Le domande sono generate a caso ogni volta, non sono quelle del test vero.</p>
+    <div class="card"><div class="row"><button class="primary" id="full">Test completo (5 prove di seguito)</button><small>Nel test vero prima di ogni prova ci sono le istruzioni e alcuni esempi. Qui è lo stesso.</small></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="card"><h2>Storico</h2><div id="hist"></div></div>
+    <p><small>I tempi sono valori indicativi (5, 4, 2, 3 e 2 minuti): cambiali se le istruzioni del tuo test dicono altro. Nel punteggio «netto» ogni errore toglie un punto, per allenarti a non tirare a caso.</small></p>
+  </div>`)
+  const grid = el.querySelector('#grid')
+  TESTS.forEach((t) => {
+    const c = $(`<div class="card"><h2>${t.name}</h2><p class="muted" style="flex:1">${t.about}</p>
+      <div class="row"><label><small>Secondi</small> <input type="number" min="20" max="900" value="${secsFor(t)}"></label></div>
+      <div class="row"><button class="primary">Test a tempo</button><button>Esercizio</button></div></div>`)
+    c.querySelector('input').onchange = (e) => { const s = store.get('secs', {}); s[t.id] = Math.max(20, +e.target.value || t.secs); store.set('secs', s) }
+    const [b1, b2] = c.querySelectorAll('button')
+    b1.onclick = () => intro([t], 'test', [])
+    b2.onclick = () => intro([t], 'practice', [])
+    grid.append(c)
+  })
+  el.querySelector('#full').onclick = () => intro(TESTS, 'test', [])
+  const h = store.get('history', [])
+  el.querySelector('#hist').innerHTML = h.length ? `<div class="tablewrap"><table><tr><th>Quando</th><th>Prova</th><th>Risposte</th><th>Giuste</th><th>Errori</th><th>Netto</th><th>Sec/domanda</th></tr>${h.slice(-25).reverse().map((r) => `<tr><td>${r.when}</td><td>${r.name}</td><td>${r.n}</td><td class="ok">${r.ok}</td><td class="bad">${r.n - r.ok}</td><td><b>${r.ok - (r.n - r.ok)}</b></td><td>${r.n ? (r.secs / r.n).toFixed(1) : '–'}</td></tr>`).join('')}</table></div><p style="margin-top:10px"><button id="clear">Cancella lo storico</button></p>` : '<p class="muted">Ancora nessun test fatto.</p>'
+  const clr = el.querySelector('#clear'); if (clr) clr.onclick = () => { store.set('history', []); home() }
+  show(el)
+}
+
+function intro(queue, mode, done) {
+  const t = queue[0]
+  const ex = t.gen()
+  const el = $(`<div><div class="card">
+    <small>${mode === 'test' ? `Test a tempo · ${fmt(secsFor(t))}` : 'Esercizio · 8 domande senza tempo, con la correzione'}${queue.length + done.length > 1 ? ` · prova ${done.length + 1} di ${queue.length + done.length}` : ''}</small>
+    <h1>${t.name}</h1><p>${t.about}</p>
+    <p class="muted">Esempio:</p>
+    <div class="stage" style="min-height:0;padding:10px 0 18px">${ex.first || ''}${ex.html}<div class="opts">${ex.options.map((o) => `<button disabled ${o.value === ex.answer ? 'style="border-color:var(--ok);color:var(--ok)"' : ''}>${o.label}</button>`).join('')}</div></div>
+    <p class="muted">Puoi rispondere con il mouse o con i tasti scritti sui pulsanti. ${mode === 'test' ? 'Il tempo parte appena premi Inizia. Rispondi a più domande che puoi, senza sbagliare.' : ''}</p>
+    <div class="row"><button class="primary" id="go">Inizia (Invio)</button><button id="back">Torna all'inizio</button></div>
+  </div></div>`)
+  const go = () => run(queue, mode, done)
+  el.querySelector('#go').onclick = go
+  el.querySelector('#back').onclick = home
+  show(el)
+  keyHandler = (e) => { if (e.key === 'Enter') go() }
+}
+
+// mode: 'test' (timed, saved in the history), 'practice' (8 new questions with corrections),
+// 'review' (the same questions answered wrong, with corrections; it never changes the score).
+function run(queue, mode, done, pools = []) {
+  const t = queue[0]
+  const pool = pools[0]
+  const total = secsFor(t)
+  const log = []
+  const el = $(`<div><div class="card">
+    <div class="bar"><b>${t.name}</b><span class="muted" id="count"></span><span class="timer" id="timer"></span><button id="stop">Termina</button></div>
+    <div class="progress"><div id="prog"></div></div>
+    <div class="stage" id="stage"></div>
+  </div></div>`)
+  const stage = el.querySelector('#stage'), timer = el.querySelector('#timer'), prog = el.querySelector('#prog'), count = el.querySelector('#count')
+  const start = performance.now()
+  let q, shownAt, locked = false
+  const finish = () => {
+    const secs = Math.min(total, (performance.now() - start) / 1000)
+    const res = { id: t.id, name: t.name, mode, log, secs: mode === 'test' ? secs : log.reduce((s, r) => s + r.ms / 1000, 0) }
+    const all = [...done, res]
+    if (mode === 'test') {
+      const h = store.get('history', [])
+      h.push({ when: new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), name: t.name, n: log.length, ok: log.filter((r) => r.ok).length, secs: res.secs })
+      store.set('history', h.slice(-200))
+    }
+    if (queue.length > 1) mode === 'review' ? run(queue.slice(1), mode, all, pools.slice(1)) : intro(queue.slice(1), mode, all)
+    else results(all)
+  }
+  el.querySelector('#stop').onclick = finish
+  const next = () => {
+    if (mode === 'practice' && log.length >= 8) return finish()
+    if (pool && log.length >= pool.length) return finish()
+    q = pool ? pool[log.length] : t.gen(); locked = false
+    count.textContent = mode === 'review' ? `Ripasso errori · ${log.length + 1} di ${pool.length} · non conta nel punteggio` : mode === 'practice' ? `Domanda ${log.length + 1} di 8` : `Risposte: ${log.length}`
+    shownAt = performance.now()
+    q.first ? firstStep() : ask()
+  }
+  const firstStep = () => {
+    stage.innerHTML = `${q.first}<div class="opts"><button id="cont" style="font-size:17px">Continua (Spazio)</button></div><div class="fb"></div>`
+    stage.querySelector('#cont').onclick = ask
+    keyHandler = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); ask() } }
+  }
+  const ask = () => {
+    stage.innerHTML = `${q.html}<div class="opts">${q.options.map((o, i) => `<button data-i="${i}">${o.label}<kbd>${o.key}</kbd></button>`).join('')}</div><div class="fb"></div>`
+    stage.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => answer(q.options[+b.dataset.i])))
+    keyHandler = (e) => { const o = q.options.find((o) => o.key === e.key); if (o) answer(o) }
+  }
+  const answer = (o) => {
+    if (locked) return
+    locked = true
+    const ok = o.value === q.answer
+    log.push({ text: q.text, given: o.label, answer: q.options.find((x) => x.value === q.answer).label, ok, ms: performance.now() - shownAt, explain: q.explain || '', q })
+    if (mode === 'test') return next()
+    const fb = stage.querySelector('.fb')
+    fb.className = 'fb ' + (ok ? 'ok' : 'bad')
+    fb.innerHTML = (ok ? 'Giusto.' : `Sbagliato: la risposta è «${log.at(-1).answer}».`) + (q.first ? ` <span class="muted">${q.text}</span>` : '') + (q.explain && !q.solution ? ` <span class="muted">${q.explain}</span>` : '') + ' <button id="nx" style="margin-left:10px">Avanti (Invio)</button>' + (q.solution ? `<div style="margin-top:14px;color:var(--ink);font-weight:400">${q.solution}</div>` : '')
+    stage.querySelectorAll('.opts button').forEach((b) => (b.disabled = true))
+    fb.querySelector('#nx').onclick = next
+    keyHandler = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next() } }
+  }
+  show(el)
+  if (mode === 'test') {
+    const upd = () => {
+      const left = total - (performance.now() - start) / 1000
+      if (left <= 0) return finish()
+      timer.textContent = fmt(Math.ceil(left)); timer.classList.toggle('low', left <= 15)
+      prog.style.width = (left / total) * 100 + '%'
+    }
+    upd(); tick = setInterval(upd, 200)
+  } else { timer.textContent = 'senza tempo'; timer.style.fontSize = '15px'; prog.style.width = '0' }
+  next()
+}
+
+function retry(sets) {
+  sets = sets.filter((x) => x.qs.length)
+  if (sets.length) run(sets.map((x) => TESTS.find((t) => t.id === x.id)), 'review', [], sets.map((x) => x.qs))
+}
+const wrongSets = (all) => all.map((r) => ({ id: r.id, qs: r.log.filter((x) => !x.ok).map((x) => x.q) }))
+
+function results(all) {
+  const review = all[0].mode === 'review'
+  const el = $(review
+    ? '<div><h1>Ripasso degli errori</h1><p class="muted">Il ripasso non cambia il punteggio: conta solo il test a tempo fatto per intero.</p></div>'
+    : '<div><h1>Risultato</h1></div>')
+  all.forEach((r) => {
+    const n = r.log.length, ok = r.log.filter((x) => x.ok).length, bad = n - ok
+    const wrong = r.log.filter((x) => !x.ok)
+    const slow = [...r.log].sort((a, b) => b.ms - a.ms).slice(0, 3)
+    const c = $(`<div class="card"><h2>${r.name}</h2>
+      <div class="stats">
+        <div class="stat"><b>${n}</b>risposte</div><div class="stat"><b class="ok">${ok}</b>giuste</div><div class="stat"><b class="bad">${bad}</b>errori</div>
+        <div class="stat"><b>${ok - bad}</b>netto</div><div class="stat"><b>${n ? Math.round((ok / n) * 100) : 0}%</b>precisione</div><div class="stat"><b>${n ? (r.secs / n).toFixed(1) : '–'}</b>sec/domanda</div>
+      </div>
+      ${wrong.length ? `<p><b>Errori da rivedere</b></p><div class="tablewrap"><table><tr><th>Domanda</th><th>Tua risposta</th><th>Giusta</th><th>Tempo</th></tr>${wrong.map((x) => `<tr><td>${x.text} <span class="muted">${x.explain}</span></td><td class="bad">${x.given}</td><td class="ok">${x.answer}</td><td>${(x.ms / 1000).toFixed(1)}s</td></tr>`).join('')}</table></div>` : n ? '<p class="ok"><b>Nessun errore.</b></p>' : ''}
+      ${wrong.length ? `<p style="margin-top:12px"><button class="primary" data-retry="${r.id}">${review ? 'Ritenta quelli ancora sbagliati' : 'Ritenta solo gli errori'} (${wrong.length})</button></p>` : ''}
+      ${n > 3 && !review ? `<p style="margin-top:12px"><b>Le tre più lente</b></p><div class="tablewrap"><table>${slow.map((x) => `<tr><td>${x.text}</td><td>${x.ok ? '<span class="ok">giusta</span>' : '<span class="bad">sbagliata</span>'}</td><td>${(x.ms / 1000).toFixed(1)}s</td></tr>`).join('')}</table></div>` : ''}
+    </div>`)
+    const rb = c.querySelector('[data-retry]')
+    if (rb) rb.onclick = () => retry(wrongSets([r]))
+    el.append(c)
+  })
+  const totalWrong = all.reduce((s, r) => s + r.log.filter((x) => !x.ok).length, 0)
+  const again = $(`<div class="row">${all.length > 1 && totalWrong ? `<button class="primary" id="ra">Ritenta tutti gli errori (${totalWrong})</button>` : ''}${review ? '' : '<button id="rp">Ripeti il test</button>'}<button id="hm">Torna all'inizio</button></div>`)
+  const ra = again.querySelector('#ra'); if (ra) ra.onclick = () => retry(wrongSets(all))
+  const rp = again.querySelector('#rp'); if (rp) rp.onclick = () => intro(all.map((r) => TESTS.find((t) => t.id === r.id)), all[0].mode, [])
+  again.querySelector('#hm').onclick = home
+  el.append(again)
+  show(el)
+}
+home()
+</script>
+</body>
+</html>

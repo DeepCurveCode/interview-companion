@@ -1,0 +1,171 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "whyNow",
+    "problem",
+    "proofs",
+    "difference",
+    "risk",
+    "ask",
+    "tone",
+    "avoid",
+    "whyUs"
+  ],
+  "properties": {
+    "whyNow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "link",
+          "sources"
+        ],
+        "properties": {
+          "fact": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ref",
+                "quote"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "problem": {
+      "type": "string"
+    },
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "need",
+          "proof",
+          "sources"
+        ],
+        "properties": {
+          "need": {
+            "type": "string"
+          },
+          "proof": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ref",
+                "quote"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "difference": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "angle",
+          "why",
+          "sources"
+        ],
+        "properties": {
+          "angle": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ref",
+                "quote"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "risk": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "doubt",
+        "answer"
+      ],
+      "properties": {
+        "doubt": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        }
+      }
+    },
+    "ask": {
+      "type": "string"
+    },
+    "tone": {
+      "type": "string"
+    },
+    "avoid": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "whyUs": {
+      "type": "string"
+    }
+  }
+}

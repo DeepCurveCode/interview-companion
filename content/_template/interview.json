@@ -1,0 +1,555 @@
+{
+  "id": "template",
+  "order": 99,
+  "company": "Company name",
+  "role": "Role title",
+  "stage": "Round 1",
+  "date": "2026-01-01",
+  "format": "Format and interviewer, for example: video call with Name Surname, Title",
+  "updated": "2026-01-01",
+  "mustRemember": {
+    "source": "Where these points come from",
+    "items": [
+      "The first thing the interviewer should remember about you.",
+      "The second.",
+      "The third."
+    ]
+  },
+  "position": {
+    "title": "Role title",
+    "summary": "The role in two or three sentences, from the job description.",
+    "source": "Job description, date",
+    "timeSplit": [
+      {
+        "area": "Main responsibility",
+        "share": 50,
+        "covers": "What it includes"
+      },
+      {
+        "area": "Second responsibility",
+        "share": 50,
+        "covers": "What it includes"
+      }
+    ],
+    "keywords": [
+      {
+        "group": "Leading",
+        "words": [
+          "keyword from the job description"
+        ]
+      },
+      {
+        "group": "Selling",
+        "words": []
+      },
+      {
+        "group": "Commercial",
+        "words": []
+      },
+      {
+        "group": "Market",
+        "words": []
+      },
+      {
+        "group": "Culture",
+        "words": []
+      }
+    ],
+    "requirements": [
+      {
+        "jd": "The requirement, quoted from the job description",
+        "means": "What it really means.",
+        "evidence": "Your experience that matches it, with numbers only from the CV or from what you have already declared.",
+        "source": "CV sent",
+        "fit": "strong",
+        "used": []
+      },
+      {
+        "jd": "A requirement you match only in part",
+        "means": "What it really means.",
+        "evidence": "What you do have.",
+        "source": "CV sent",
+        "fit": "partial",
+        "bridge": "The sentence that bridges the gap.",
+        "used": []
+      }
+    ],
+    "dontWant": [
+      {
+        "trait": "Trait they exclude",
+        "jd": "Their words.",
+        "antidote": "Your evidence against it."
+      }
+    ],
+    "stakeholders": [
+      [
+        "Manager",
+        "Who you report to"
+      ]
+    ],
+    "hidden": {
+      "note": "Not written in the job description: inferences.",
+      "items": [
+        "An unwritten requirement."
+      ]
+    }
+  },
+  "companyProfile": [
+    {
+      "title": "Company at a glance",
+      "items": [
+        {
+          "label": "Founded",
+          "text": "Replace this text.",
+          "tag": "fact",
+          "source": "Source"
+        }
+      ]
+    },
+    {
+      "title": "Product",
+      "items": [
+        {
+          "label": "In one line",
+          "text": "Replace this text.",
+          "tag": "fact",
+          "source": "Source"
+        }
+      ]
+    },
+    {
+      "title": "Pricing and commercial model",
+      "items": [
+        {
+          "label": "Plans",
+          "text": "Replace this text.",
+          "tag": "fact",
+          "source": "Source"
+        }
+      ]
+    },
+    {
+      "title": "Market and competitors",
+      "items": [
+        {
+          "label": "Competitors",
+          "text": "Replace this text.",
+          "tag": "inference",
+          "source": "Source"
+        }
+      ]
+    },
+    {
+      "title": "Sales organisation",
+      "items": [
+        {
+          "label": "Your manager",
+          "text": "Replace this text.",
+          "tag": "to verify",
+          "source": "Source"
+        }
+      ]
+    }
+  ],
+  "gtm": {
+    "title": "Go-to-market",
+    "intro": "Your working view of the market for this role.",
+    "chapters": [
+      {
+        "id": "overview",
+        "label": "Overview",
+        "hint": "The thesis, what to keep and what to challenge, lines to say"
+      },
+      {
+        "id": "numbers",
+        "label": "Numbers",
+        "hint": "The editable model: targets, pipeline, cost, path to the ambition"
+      },
+      {
+        "id": "market",
+        "label": "Market",
+        "hint": "The markets, recent checks, competition"
+      },
+      {
+        "id": "customers",
+        "label": "Customers",
+        "hint": "Where it pays, industries, key accounts, who to talk to"
+      },
+      {
+        "id": "selling",
+        "label": "How to sell",
+        "hint": "Sales motions, offers, partners"
+      },
+      {
+        "id": "plan",
+        "label": "Plan",
+        "hint": "90 days, twelve months, signals, risks, what to ask"
+      }
+    ],
+    "model": {
+      "region": "The region",
+      "marketA": "Market A",
+      "marketB": "Market B",
+      "defaults": {},
+      "public": {},
+      "shareReasoning": "Why this share of the company's ambition is plausible for the region.",
+      "source": "Editable model. All values are assumptions until replaced with real data."
+    },
+    "blocks": [
+      {
+        "title": "The thesis in one minute",
+        "type": "lines",
+        "tag": "hypothesis",
+        "chapter": "overview",
+        "source": "Source",
+        "lines": [
+          "The main idea, in one or two sentences."
+        ]
+      },
+      {
+        "title": "A critical read: what to keep, what to challenge",
+        "type": "list",
+        "tag": "assessment",
+        "chapter": "overview",
+        "source": "Claude's assessment",
+        "items": [
+          "What holds.",
+          "What to challenge, and why."
+        ]
+      },
+      {
+        "title": "Lines you can say",
+        "type": "lines",
+        "tag": "draft",
+        "chapter": "overview",
+        "source": "Suggested lines, not approved answers",
+        "lines": [
+          "\"A sentence in your own voice.\""
+        ]
+      },
+      {
+        "title": "Market side by side",
+        "type": "table",
+        "tag": "fact",
+        "chapter": "market",
+        "source": "Sources",
+        "columns": [
+          "Indicator",
+          "Market A",
+          "Market B"
+        ],
+        "rows": [
+          [
+            "Businesses",
+            "…",
+            "…"
+          ]
+        ]
+      },
+      {
+        "title": "Market checks beyond the research",
+        "type": "table",
+        "tag": "fact",
+        "chapter": "market",
+        "source": "Web checks, date",
+        "columns": [
+          "Topic",
+          "What I found",
+          "Why it matters",
+          "Confidence"
+        ],
+        "rows": [
+          [
+            "Topic",
+            "…",
+            "…",
+            "Confirmed or not"
+          ]
+        ],
+        "links": []
+      },
+      {
+        "title": "Competition: where the company wins and loses",
+        "type": "table",
+        "tag": "hypothesis",
+        "chapter": "market",
+        "source": "Source",
+        "columns": [
+          "Situation",
+          "Position"
+        ],
+        "rows": [
+          [
+            "Against a named competitor",
+            "…"
+          ]
+        ]
+      },
+      {
+        "title": "Customers: where it pays",
+        "type": "list",
+        "tag": "hypothesis",
+        "chapter": "customers",
+        "source": "Source",
+        "items": [
+          "How to qualify.",
+          "Who not to chase."
+        ]
+      },
+      {
+        "title": "Priority industries",
+        "type": "table",
+        "tag": "hypothesis",
+        "chapter": "customers",
+        "source": "Source",
+        "columns": [
+          "Industry",
+          "Market A",
+          "Market B",
+          "The use case",
+          "Route"
+        ],
+        "rows": [
+          [
+            "Industry",
+            "Top 3",
+            "Top 3",
+            "…",
+            "…"
+          ]
+        ]
+      },
+      {
+        "title": "Key accounts to know, by industry",
+        "type": "accounts",
+        "tag": "assessment",
+        "chapter": "customers",
+        "source": "Where the names come from, and whether they were verified",
+        "intro": "The best-known groups in each industry. Names to map, not known prospects.",
+        "industries": [
+          {
+            "name": "Industry",
+            "angle": "How to approach it.",
+            "markets": [
+              {
+                "name": "Market A",
+                "accounts": [
+                  {
+                    "name": "Company",
+                    "what": "what it is"
+                  }
+                ]
+              },
+              {
+                "name": "Market B",
+                "accounts": [
+                  {
+                    "name": "Company",
+                    "what": "what it is"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Ideal customer profiles",
+        "type": "table",
+        "tag": "hypothesis",
+        "chapter": "customers",
+        "source": "Source",
+        "columns": [
+          "Profile",
+          "Minimum threshold",
+          "Buyer",
+          "Walk away if"
+        ],
+        "rows": [
+          [
+            "Profile",
+            "…",
+            "…",
+            "…"
+          ]
+        ]
+      },
+      {
+        "title": "Who to talk to: business personas",
+        "type": "table",
+        "tag": "assessment",
+        "chapter": "customers",
+        "source": "Source",
+        "columns": [
+          "Persona",
+          "Where you meet them",
+          "What they care about",
+          "How to open",
+          "Watch out for"
+        ],
+        "rows": [
+          [
+            "Persona",
+            "…",
+            "…",
+            "…",
+            "…"
+          ]
+        ]
+      },
+      {
+        "title": "Sales motions",
+        "type": "table",
+        "tag": "hypothesis",
+        "chapter": "selling",
+        "source": "Source",
+        "columns": [
+          "Motion",
+          "Who",
+          "How it is sold",
+          "Value",
+          "Route"
+        ],
+        "rows": [
+          [
+            "Motion",
+            "…",
+            "…",
+            "…",
+            "…"
+          ]
+        ]
+      },
+      {
+        "title": "Partners",
+        "type": "table",
+        "tag": "hypothesis",
+        "chapter": "selling",
+        "source": "Source",
+        "columns": [
+          "Partner type",
+          "Model",
+          "Time to activate",
+          "Priority"
+        ],
+        "rows": [
+          [
+            "Type",
+            "…",
+            "…",
+            "…"
+          ]
+        ]
+      },
+      {
+        "title": "Action plan: the first 90 days",
+        "type": "steps",
+        "tag": "hypothesis",
+        "chapter": "plan",
+        "source": "Source",
+        "steps": [
+          {
+            "when": "Days 1–30",
+            "title": "Listen",
+            "text": "…",
+            "gate": "…"
+          },
+          {
+            "when": "Days 31–60",
+            "title": "Test",
+            "text": "…",
+            "gate": "…"
+          },
+          {
+            "when": "Days 61–90",
+            "title": "Prove",
+            "text": "…",
+            "gate": "…"
+          }
+        ]
+      },
+      {
+        "title": "Risks to name before they are asked",
+        "type": "list",
+        "tag": "hypothesis",
+        "chapter": "plan",
+        "source": "Source",
+        "items": [
+          "A risk."
+        ]
+      },
+      {
+        "title": "What I would ask for first",
+        "type": "list",
+        "tag": "to verify",
+        "chapter": "plan",
+        "source": "Source",
+        "items": [
+          "The internal data you need."
+        ]
+      }
+    ]
+  },
+  "people": [
+    {
+      "name": "Interviewer name",
+      "role": "Title",
+      "stage": "Round 1",
+      "verified": [
+        {
+          "text": "A verified fact.",
+          "source": "Source"
+        }
+      ],
+      "unverified": [
+        "What is not verified."
+      ],
+      "priorities": [
+        {
+          "criterion": "What they will score",
+          "signal": "What a strong signal sounds like."
+        }
+      ],
+      "avoid": [
+        "What to avoid."
+      ]
+    }
+  ],
+  "results": [
+    {
+      "value": "120%",
+      "label": "A verified result",
+      "detail": "Context and period.",
+      "source": "CV sent",
+      "group": "Team",
+      "pin": true
+    }
+  ],
+  "stories": [
+    {
+      "title": "A story",
+      "period": "Years",
+      "summary": "What happened.",
+      "why": "Why it matters for this role.",
+      "source": "CV sent"
+    }
+  ],
+  "asks": [
+    {
+      "text": "A question for the interviewer?",
+      "why": "Why you ask it."
+    }
+  ],
+  "asksClosing": "Your closing line.",
+  "toVerify": [
+    {
+      "id": "v1",
+      "text": "Something still to decide or check."
+    }
+  ],
+  "cv": {
+    "label": "CV sent",
+    "file": "file name of the PDF",
+    "note": ""
+  }
+}

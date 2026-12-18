@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "points", "generic", "fixes"],
+  "properties": {
+    "summary": { "type": "string" },
+    "points": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["key", "status", "quote"], "properties": {
+      "key": { "type": "string" },
+      "status": { "type": "string", "enum": ["covered", "partial", "missing"] },
+      "quote": { "type": ["string", "null"] } } } },
+    "generic": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["sentence", "why", "rewrite"], "properties": {
+      "sentence": { "type": "string" }, "why": { "type": "string" }, "rewrite": { "type": "string" } } } },
+    "fixes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["issue", "proposal", "where"], "properties": {
+      "issue": { "type": "string" }, "proposal": { "type": "string" }, "where": { "type": "string" } } } }
+  }
+}

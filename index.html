@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Interview Companion</title>
+<meta name="theme-color" content="#F6F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Companion">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/app/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/tokens.css">
+<link rel="stylesheet" href="/app/app.css?v=20261208b">
+<link rel="stylesheet" href="/app/dash.css?v=20261206">
+<link rel="stylesheet" href="/app/cv.css"><!-- four areas + CV creation (Claude Design, 28/11/2026) -->
+<link rel="stylesheet" href="/app/leads.css?v=20261209"><!-- lead pipeline (Claude Design, 01/12/2026) -->
+<script>
+  // Apply the saved theme before first paint (no flash).
+  try { var t = JSON.parse(localStorage.getItem('ic:theme')) || 'system'; document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<noscript>Interview Companion needs JavaScript.</noscript>
+<!-- Redesign by Claude Design (handoff of 20/11/2026), wired to the real files by app/js/server.js.
+     The previous React version is still at /classic.html. -->
+<script src="/app/js/core.js"></script>
+<script src="/app/js/server.js"></script>
+<script src="/app/js/home-apps.js?v=20261206"></script>
+<script src="/app/js/outreach.js"></script>
+<script src="/app/js/interview.js?v=20261211"></script>
+<script src="/app/js/modes.js"></script>
+<script src="/app/js/practice.js?v=20261208b"></script>
+<!-- Journey dashboard (Claude Design handoff of 27/11/2026) -->
+<script src="/app/js/dash-model.js"></script>
+<script src="/app/js/dash-views.js"></script>
+<script src="/app/js/dashboard.js?v=20261206"></script>
+<!-- Four areas + CV creation (Claude Design handoff of 28/11/2026) -->
+<script src="/app/js/areas.js?v=20261213"></script>
+<script src="/app/js/cv-model.js"></script>
+<script src="/app/js/cv-creation.js"></script>
+<script src="/app/js/cover-letter.js"></script>
+<script src="/app/js/cv-highlight.js"></script>
+<!-- Lead pipeline (Claude Design handoff of 01/12/2026; leads-api.js = real data, Claude Code) -->
+<script src="/app/js/leads-model.js?v=20261206"></script>
+<script src="/app/js/leads-api.js"></script>
+<script src="/app/js/leads.js?v=20261209"></script>
+<script src="/app/js/ready.js"></script>
+<script src="/app/js/remote.js?v=20261213"></script>
+<script src="/app/js/boot.js"></script>
+</body>
+</html>

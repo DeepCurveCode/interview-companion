@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Interview Companion: an answer card in a speech bubble. Full square for the Dock (macOS rounds the corners). -->
+  <rect width="1024" height="1024" fill="#1D1B18"/>
+  <path d="M308 262h408a96 96 0 0 1 96 96v228a96 96 0 0 1-96 96H430l-138 112 22-112h-6a96 96 0 0 1-96-96V358a96 96 0 0 1 96-96z" fill="#F6F3EE"/>
+  <rect x="302" y="370" width="300" height="48" rx="24" fill="#A9482A"/>
+  <rect x="302" y="450" width="420" height="48" rx="24" fill="#1D1B18"/>
+  <rect x="302" y="530" width="250" height="48" rx="24" fill="#1D1B18"/>
+</svg>

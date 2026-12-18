@@ -1,0 +1,46 @@
+{
+  "_about": "Your profile. Copy this file to profile.json and change it: the app reads profile.json if it exists, otherwise this example. Folders are relative to the app folder (absolute paths work too).",
+  "name": "Robin Hale",
+  "firstName": "Robin",
+  "filePrefix": "Robin_Hale",
+  "folders": {
+    "cvs": "data/CV & Cover Letter",
+    "leads": "data/Leads",
+    "briefs": "data/Briefs",
+    "cvRules": "data/CV rules/CV_System_Instructions.md",
+    "companyReference": "data/Company reference.md",
+    "linkedinLinks": "data/LinkedIn links",
+    "todo": ""
+  },
+  "outreach": {
+    "hook": "Twelve years selling B2B software in Iberia, the last five leading a team of eight account executives.",
+    "formerEmployers": ["Lanternfield", "Copperline"],
+    "secondLanguage": "Portuguese"
+  },
+  "lanes": {
+    "sales-leadership": "Sales leadership",
+    "enterprise-ae": "Enterprise AE",
+    "gtm-country-ai": "GTM / country lead in AI",
+    "other": "Other"
+  },
+  "preferredPlaces": ["Lisbon", "Portugal", "Madrid", "Spain"],
+  "eligibility": {
+    "relocate": true,
+    "euWorkRight": true,
+    "ukWorkRight": false,
+    "languages": ["English", "Spanish", "Portuguese"],
+    "basic": ["French"],
+    "salesSince": 2014,
+    "peopleSince": 2020
+  },
+  "journey": {
+    "goalStart": "2026-11-02",
+    "pause": { "from": "2026-06-01", "to": "2026-10-31", "label": "Freelance project", "sub": "" }
+  },
+  "cvLink": {
+    "enabled": false,
+    "siteRepo": "~/my-website",
+    "baseUrl": "https://example.com",
+    "fileName": "CV.pdf"
+  }
+}
