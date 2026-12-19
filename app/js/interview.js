@@ -211,7 +211,17 @@ ACT.simReset = (el) => { store.set('sim:' + el.dataset.pid, {}); IC.rerender(); 
 /* ---------------- Q&A */
 TABV.qa = (p, r) => {
   const qs = IC.questions(p.id); const qid = r.parts[3]; const q = qs.find((x) => x.id === qid);
-  const list = `<div class="list qa-list">${qs.map((x) => { const s = IC.studyStatus(p.id, x.id); return `<a class="q-item" href="#/i/${p.id}/qa/${x.id}" ${x.id === qid ? 'aria-current="true"' : ''} style="text-decoration:none;color:var(--ink)"><span class="study-dot ${s}" title="${s}"></span><span class="q-ord">${String(x.order).padStart(2, '0')}</span><span style="min-width:0;flex:1"><span class="q-topic">${esc(x.topic)}</span>${x.status === 'draft' ? ' ' + IC.truth('draft') : ''}<span class="q-text">${esc(x.question)}</span></span></a>`; }).join('')}
+  // keep the list where it was and bring the answer level with it (read the old DOM before it is replaced)
+  const old = document.querySelector('.qa-list'); const same = old && old.dataset.pid === p.id;
+  const listY = same ? old.scrollTop : null; const pageY = same && !IC._keepScroll ? window.scrollY : null;
+  IC.after(() => {
+    const l = document.querySelector('.qa-list'); if (!l || getComputedStyle(l).position !== 'sticky') return;
+    const cur = l.querySelector('[aria-current]');
+    if (listY != null) l.scrollTop = listY;
+    if (cur) { const a = cur.getBoundingClientRect(), b = l.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) l.scrollTop += a.top - b.top - (l.clientHeight - a.height) / 2; }
+    if (pageY != null) window.scrollTo(0, Math.min(pageY, Math.max(0, l.parentElement.getBoundingClientRect().top + window.scrollY - 72)));
+  });
+  const list = `<div class="list qa-list" data-pid="${esc(p.id)}">${qs.map((x) => { const s = IC.studyStatus(p.id, x.id); return `<a class="q-item" href="#/i/${p.id}/qa/${x.id}" ${x.id === qid ? 'aria-current="true"' : ''} style="text-decoration:none;color:var(--ink)"><span class="study-dot ${s}" title="${s}"></span><span class="q-ord">${String(x.order).padStart(2, '0')}</span><span style="min-width:0;flex:1"><span class="q-topic">${esc(x.topic)}</span>${x.status === 'draft' ? ' ' + IC.truth('draft') : ''}<span class="q-text">${esc(x.question)}</span></span></a>`; }).join('')}
     <p class="faint" style="font-size:var(--fs-12);padding:12px 14px;border-top:1px solid var(--line)">Sample: 3 of the pack's answers. Drafts show a dashed amber border and never appear in Live.</p></div>`;
   return `<div class="qa ${q ? 'has-detail' : ''}">${list}<div class="qa-detail">${q ? IC.answerView(p, q) : `<div class="card flat empty" style="min-height:360px">${icon('message')}<b>Pick a question</b><span>Short version first, full answer below.</span></div>`}</div></div>`;
 };

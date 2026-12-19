@@ -347,6 +347,8 @@ table.t td.num{text-align:right;white-space:nowrap}
 
 /* Q&A */
 .qa{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:var(--s-5);align-items:start}
+/* the list scrolls on its own, so the answer stays next to the question you clicked */
+.qa-list{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow-y:auto}
 .q-item{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left}
 .q-item:first-child{border-top:0}
 .q-item:hover{background:var(--surface-2)}
@@ -531,6 +533,7 @@ table.t td.num{text-align:right;white-space:nowrap}
   .chapter-nav button span{display:none}
   .filters{position:static}
   .qa{grid-template-columns:minmax(0,1fr)}
+  .qa-list{position:static;max-height:none}
   .qa.has-detail .qa-list{display:none}
   .qa:not(.has-detail) .qa-detail{display:none}
   .live-grid{grid-template-columns:minmax(0,1fr) 280px}
