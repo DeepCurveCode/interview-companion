@@ -41,9 +41,15 @@ launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "Service on: http://127.0.0.1:$PORT  (log: $LOG)"
 
-# a small app that opens the page in its own Chrome window (no address bar)
+# a small app that opens the page in its own Chrome window (no address bar), or brings back the window already open
 mkdir -p "$HOME/Applications"
 rm -rf "$DOCK"
-osacompile -o "$DOCK" -e "do shell script \"open -na 'Google Chrome' --args --app=http://127.0.0.1:$PORT\""
-cp "$APP_DIR/mac/InterviewCompanion.icns" "$DOCK/Contents/Resources/applet.icns" 2>/dev/null && codesign --force --deep -s - "$DOCK" 2>/dev/null || true
-echo "App: $DOCK (drag it to the Dock)"
+SRC="$(mktemp -d)/open-app.js"
+sed "s/const PORT = '5180'/const PORT = '$PORT'/" "$APP_DIR/mac/open-app.js" > "$SRC"
+osacompile -l JavaScript -o "$DOCK" "$SRC"
+plutil -replace CFBundleIdentifier -string "$LABEL" "$DOCK/Contents/Info.plist"
+plutil -replace NSAppleEventsUsageDescription -string "To bring back the Interview Companion window that is already open in Chrome, instead of opening another one." "$DOCK/Contents/Info.plist"
+rm -f "$DOCK/Contents/Resources/Assets.car"
+cp "$APP_DIR/mac/InterviewCompanion.icns" "$DOCK/Contents/Resources/applet.icns" 2>/dev/null || true
+codesign --force --deep -s - "$DOCK" 2>/dev/null || true
+echo "App: $DOCK (drag it to the Dock). The first time, macOS asks if it may control Google Chrome: say OK, so it can find the open window."

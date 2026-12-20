@@ -322,6 +322,8 @@ bash mac/install-service.sh            # launchd service + «Interview Companion
 bash mac/install-service.sh --remove   # take both away
 ```
 
+The icon brings back the window that is already open, and opens a new one only when there is none. The first time, macOS asks if it may control Google Chrome: say OK.
+
 Restart after changing `vite.config.js`, `jobsearch-api.js` or `phone-remote.js`: `launchctl kickstart -k gui/$(id -u)/com.interview-companion.app`. Log: `~/Library/Logs/interview-companion.log`. Do not also run `npm run dev` on the same port.
 
 ### 7.2 Phone on your home Wi-Fi
