@@ -442,7 +442,7 @@ table.t td.num{text-align:right;white-space:nowrap}
 .why span{font-size:var(--fs-12);padding:2px 7px;border-radius:var(--r-sm);background:var(--sunken);color:var(--ink-2)}
 .why span.hit{background:var(--live-soft);color:var(--live);font-weight:600}
 .stories-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--s-6);align-items:start}
-.filters{display:flex;flex-direction:column;gap:var(--s-5);position:sticky;top:72px}
+.filters{display:flex;flex-direction:column;gap:var(--s-5);position:sticky;top:72px;max-height:calc(100vh - 88px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin}
 .filters .chips{gap:5px}
 .story-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 90px 40px;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
 .story-row:first-child{border-top:0}
@@ -531,7 +531,7 @@ table.t td.num{text-align:right;white-space:nowrap}
   .gtm-layout,.stories-layout{grid-template-columns:minmax(0,1fr)}
   .chapter-nav{position:static;flex-direction:row;overflow-x:auto}
   .chapter-nav button span{display:none}
-  .filters{position:static}
+  .filters{position:static;max-height:none;overflow:visible;padding-right:0}
   .qa{grid-template-columns:minmax(0,1fr)}
   .qa-list{position:static;max-height:none}
   .qa.has-detail .qa-list{display:none}

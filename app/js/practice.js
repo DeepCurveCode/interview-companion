@@ -45,8 +45,13 @@ ACT.toggleRealNames = () => { store.set('storyRealNames', !realOn()); IC.rerende
 IC.storyPacks = () => { const all = IC.data.interviews || []; const isDone = (x) => IC.interviewState(x).kind === 'done'; const open = all.filter((x) => IC.interviewState(x).kind !== 'closed').sort((a, b) => (isDone(a) - isDone(b)) || String(a.date || '9').localeCompare(String(b.date || '9'))); return open.length ? open : all; };
 const PRESETS = ['Tell me about a deal you lost', 'Your most complex negotiation', 'A difficult customer and how you handled it', 'A deal in a regulated industry', 'A deal you won with partners', 'Tell me about a cloud migration you sold'];
 
+// 20/12/2026: a click on a filter keeps the filter column where it was and shows the list from its first story, instead of jumping to the top of the page.
+let filterKeep = null;
+document.addEventListener('click', (e) => { if (e.target.closest?.('.filters a')) filterKeep = { y: window.scrollY, side: document.querySelector('.filters')?.scrollTop || 0 }; }, true);
+
 V.stories = (r) => {
   IC.title('Story bank');
+  if (filterKeep) { const k = filterKeep; filterKeep = null; IC.after(() => { const box = document.querySelector('.stories-layout'), side = document.querySelector('.filters'); if (!box) return; side.scrollTop = k.side; window.scrollTo(0, Math.min(k.y, box.getBoundingClientRect().top + window.scrollY - 72)); }); }
   const S = IC.data.stories;
   const packs = IC.storyPacks();
   if (r.q.for && IC.pack(r.q.for)) store.set('storyFor', r.q.for);
@@ -85,7 +90,7 @@ V.stories = (r) => {
     ${chooser}${f.mine ? '' : picksView(p, short)}${matcher}
     <div class="stories-layout"><aside class="filters" aria-label="Filters">
       <div class="seg"><a class="btn sm ${f.star ? '' : 'ghost'}" href="${link('star', '1')}" style="border:0">${icon('star', 'sm')}${esc(p.company)} shortlist · ${short.length}</a></div>
-      ${chipset('out', uniq('outcome'), 'Outcome')}${chipset('role', uniq('role'), 'Your role')}${chipset('theme', uniq('themes'), 'Theme')}${chipset('ind', uniq('industry'), 'Industry')}
+      ${chipset('ind', uniq('industry'), 'Industry')}${chipset('out', uniq('outcome'), 'Outcome')}${chipset('role', uniq('role'), 'Your role')}${chipset('theme', uniq('themes'), 'Theme')}
     </aside>
     <div><div class="row between" style="margin-bottom:10px"><span class="faint" style="font-size:var(--fs-13)">${list.length} stor${list.length === 1 ? 'y' : 'ies'} · largest first</span></div>${f.mine ? readView(list, pid, short) : `<div class="list">${rows}</div>`}</div></div>
   </div>${open ? storySheet(open, pid, short) : ''}`;
