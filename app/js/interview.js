@@ -129,7 +129,7 @@ const talkOf = (t) => `<section class="card talk"><div class="card-head"><h2 cla
   <p class="muted">${esc(t.about || '')}</p>${t.note ? `<p class="faint" style="font-size:var(--fs-13);margin-top:6px">${esc(t.note)}</p>` : ''}
   ${(t.parts || []).map((x) => `<section class="talk-part"><h3><span class="num faint">${esc(x.time || '')}</span> ${esc(x.topic)}</h3>
     <ul class="bullets">${(x.says || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-    ${(x.phrases || []).map((f) => `<div class="talk-phrase"><p class="ra-quiet" lang="${esc(x.lang || '')}">«${esc(f.o)}»</p><p>${esc(f.e)}</p></div>`).join('')}
+    ${(x.phrases || []).map((f) => `<div class="talk-phrase">${f.o ? `<p class="ra-quiet" lang="${esc(x.lang || '')}">«${esc(f.o)}»</p><p>${esc(f.e)}</p>` : `<p>«${esc(f.e)}»</p>`}</div>`).join('')}
     ${(x.original || []).length ? `<details class="ra-quiet"><summary>All the original words</summary><div lang="${esc(x.lang || '')}">${x.original.map((o) => `<p><b>${esc(o.who)}:</b> ${esc(o.text)}</p>`).join('')}</div></details>` : ''}</section>`).join('')}</section>`;
 TABV.people = (p) => `<div class="stack s6">${(p.people || []).map((x) => `<section class="card"><div class="row" style="flex-wrap:nowrap;gap:14px;margin-bottom:var(--s-4)"><span class="ws-logo" style="background:var(--sunken);color:var(--ink-2)">${icon('user', 'lg')}</span><div><h2 class="card-title display">${esc(x.name)}</h2><p class="muted">${esc(x.role)} · ${esc(x.stage)}</p></div></div>
   <div class="person"><div><div class="overline" style="margin-bottom:8px;color:var(--fact)">Verified · ${(x.verified || []).length}</div><ul class="vlist">${(x.verified || []).map((v) => `<li>${esc(v.text)}${src(v.source)}</li>`).join('')}</ul>
