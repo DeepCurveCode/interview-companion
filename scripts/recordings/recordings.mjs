@@ -19,6 +19,7 @@ const MODEL = () => {
   return L.length ? join(modelDir, L.sort((a, b) => (rank(a) + 99) % 99 - (rank(b) + 99) % 99)[0]) : null
 }
 const VAD = () => { const n = existsSync(modelDir) && readdirSync(modelDir).find((x) => /silero.*\.bin$/.test(x)); return n ? join(modelDir, n) : null }
+export const whisper = () => ({ server: bin('whisper-server', 'WHISPER_SERVER_BIN'), model: MODEL() }) // used by the coach
 const run = (cmd, args) => new Promise((ok, fail) => execFile(cmd, args, { maxBuffer: 64e6, timeout: 3 * 3600e3 }, (e, out, err) => (e ? fail(new Error(String(err || e.message).trim().split('\n').slice(-3).join(' '))) : ok(out))))
 
 const SAFE = /^[a-z0-9][a-z0-9-]{0,80}$/i

@@ -39,6 +39,9 @@
     "goalStart": "2026-11-02",
     "pause": { "from": "2026-06-01", "to": "2026-10-31", "label": "Freelance project", "sub": "" }
   },
+  "coach": {
+    "rules": ["Never name customers: describe them (a large bank, a retailer).", "Leaving Lanternfield: say only that I left in 2026, then what I want to do next."]
+  },
   "cvLink": {
     "enabled": false,
     "siteRepo": "~/my-website",

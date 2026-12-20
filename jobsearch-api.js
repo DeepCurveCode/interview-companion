@@ -162,10 +162,15 @@ export default function jobSearchApi() {
         console.log(`[cv-check] cannot watch the CV folder: ${e.message}`)
       }
 
-      let recApi = null, voiceApi = null
+      let recApi = null, voiceApi = null, coachApi = null
       server.middlewares.use(async (req, res, next) => {
         const url = decodeURIComponent((req.url || '').split('?')[0])
         try {
+          // Answer coach, to practise (20/12/2026): scripts/coach/coach.mjs
+          if (url === '/api/coach' || url === '/api/coach/hear') {
+            coachApi = coachApi || (await import(pathToFileURL(join(root, 'scripts', 'coach', 'coach.mjs')).href)).default({ root })
+            return await coachApi(req, res)
+          }
           // Natural voice for «Listen» (20/12/2026): scripts/voice/voice.mjs
           if (url === '/api/voice') {
             voiceApi = voiceApi || (await import(pathToFileURL(join(root, 'scripts', 'voice', 'voice.mjs')).href)).default({ root, send, readBody })

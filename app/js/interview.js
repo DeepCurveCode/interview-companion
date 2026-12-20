@@ -34,7 +34,7 @@ V.i = (r) => {
       <span class="ws-logo" style="background:${IC.colorFor(p.company)}">${IC.initials(p.company)}</span>
       <div style="min-width:0"><h1 class="ws-name">${esc(p.company)}</h1><div class="ws-role"><span>${esc(p.role)}</span><span class="faint">·</span><span>${esc(p.stage)}, <span class="num">${IC.fmtDate(p.date)}</span></span>${when}</div></div>
       <div class="ws-actions"><a class="row" href="#/i/${pid}/brief" style="text-decoration:none;color:var(--ink-2);gap:8px;margin-right:6px" title="Readiness">${IC.ring(rd, true)}<span style="font-size:var(--fs-13);font-weight:650;color:${rd.color}">${rd.level}</span></a>
-        ${IC.recBtn ? IC.recBtn(pid) : ''}<a class="btn" href="#/study/${pid}">${icon('cards')}Study</a><a class="btn live" href="#/live/${pid}"><span class="live-dot"></span>Go live</a></div>
+        ${IC.recBtn ? IC.recBtn(pid) : ''}${IC.coachBtn ? IC.coachBtn(pid) : ''}<a class="btn" href="#/study/${pid}">${icon('cards')}Study</a><a class="btn live" href="#/live/${pid}"><span class="live-dot"></span>Go live</a></div>
     </div>
     <nav class="tabs ws-tabs" aria-label="${esc(p.company)} sections">${IC.TABS.map((t) => `<a class="tab" href="#/i/${pid}/${t.id}" ${t.id === T.id ? 'aria-current="page"' : ''}>${t.label}${counts[t.id] ? `<span class="n">${counts[t.id]}</span>` : ''}</a>`).join('')}</nav>
   </div></div>`;
