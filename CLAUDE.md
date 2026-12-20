@@ -43,6 +43,14 @@ The person wrote notes on requirements: `edits.cvNotes` in `content/_analyses/<a
 
 `requestState` `working` with `"kind":"letter"`. Points: `content/_analyses/<analysis>.letter.json` → `points` (if empty, the app makes them after the first CV check). Follow the CV rules §12 and §2–§4. Build with `scripts/cover-letter/letter.mjs` (`buildLetter`) or a build script in the briefs folder; save as `<filePrefix>_CoverLetter_<Company>_<Role>.pdf` (+ .docx). The app checks every letter PDF by itself; read the check in `letter.json` → `checks`, fix, then `requestState` `done` and `ready` with `"letter"`.
 
+### `RECORDING <folder> | interview or practice`
+
+A recorded interview has its transcript. `POST /api/recordings/op {"pid","id","op":"analysis","state":"working"}`, then read `<folder>/transcript.json` (`who`: `me`, `them`, or empty when the voices are not separated), `meta.json` (`stats`, `mode`), the interview pack, its prepared answers and what was said to other companies. Write `<folder>/analysis.json`:
+
+`{at, summary, worked[], improve[], questions[{q, verdict: well|fine|improve, why, better, t, qid}], check[], next[]}` (list items are strings or `{text, t}`; `t` = second in the audio; `qid` = the prepared answer).
+
+Be concrete and honest, and quote what was said. With `mode: "me"` the questions are not in the recording: infer them and say so. Speech recognition makes mistakes with names and numbers: check a strange number in the audio before calling it an error. `better` uses only true facts about the person. `check` lists every number or fact declared, to keep it the same next time. Then `op: "analysis", state: "done"`, tell the person, and start the watcher again.
+
 ### `SENT <appId>`
 
 The app could not finish «I sent it» by itself (or the status was set by hand). Make sure `content/_applications/<appId>.json` has status `applied`, the date, a `history` line and an `applied` event (`{rec, type:"applied", date, dateSource:"told"}`), update the brief's `Status:` line, then `{"op":"sentLogged","appId":"<appId>"}`.

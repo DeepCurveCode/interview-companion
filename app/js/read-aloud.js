@@ -1,5 +1,6 @@
 /* Read aloud (20/12/2026): listen to questions, answers, stories and go-to-market cards.
-   Uses the voices installed on the device (Web Speech API). Only local voices are offered:
+   Best: natural voices made on this computer (scripts/voice, Kokoro). Otherwise the voices of the device (Web Speech API),
+   and only the local ones:
    online voices would send the text to a third party. Never available in Live mode. */
 'use strict';
 (() => {
@@ -20,8 +21,12 @@
   const gender = () => (store.get('voiceGender', 'f') === 'm' ? 'm' : 'f');
   const fits = (v) => (gender() === 'm' ? !WOMAN.test(v.name) : !MAN.test(v.name));
   const score = (v) => (/premium/i.test(v.name) ? 8 : 0) + (/enhanced|siri/i.test(v.name) ? 6 : 0) + (FLAT.test(v.name) ? -4 : 0) + (/^(Samantha|Daniel|Mónica|Monica|Alice|Ava|Zoe|Serena|Kate)\b/.test(v.name) ? 2 : 0) + (/US|GB|ES|IT/.test(v.lang) ? 1 : 0);
-  const voicesFor = (lang) => synth.getVoices().filter((v) => v.localService && v.lang.slice(0, 2).toLowerCase() === lang && !NOVELTY.test(v.name) && fits(v)).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name)).filter((v, n, L) => !FLAT.test(v.name) || !L.some((x) => !FLAT.test(x.name))); // the flat voices only when there is nothing better
-  const voiceFor = (lang) => { const L = voicesFor(lang); const want = store.get('voice', {})[`${lang}-${gender()}`]; return L.find((v) => v.voiceURI === want) || L[0] || null; };
+  const N = { voices: [], clips: new Map(), au: new Audio() }; // natural voices
+  const askNatural = () => fetch('/api/voice').then((r) => r.json()).then((d) => { N.voices = (d.voices || []).map((v) => ({ ...v, voiceURI: 'natural:' + v.id, natural: true })); if (R.on) bar(); }).catch(() => {});
+  askNatural();
+  const voicesFor = (lang) => [...N.voices.filter((v) => v.lang.startsWith(lang) && v.gender === gender()), ...systemFor(lang)];
+  const systemFor = (lang) => synth.getVoices().filter((v) => v.localService && v.lang.slice(0, 2).toLowerCase() === lang && !NOVELTY.test(v.name) && fits(v)).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name)).filter((v, n, L) => !FLAT.test(v.name) || !L.some((x) => !FLAT.test(x.name))); // the flat voices only when there is nothing better
+  const voiceFor = (lang) => { const L = voicesFor(lang); const want = store.get('voicePick', {})[`${lang}-${gender()}`]; return L.find((v) => v.voiceURI === want) || L[0] || null; };
 
   /* ---------------- text → something a voice can say */
   const WORDS = { en: /\b(the|and|with|of|to|you|is|for|that|was)\b/gi, es: /\b(el|los|las|con|para|que|una|del|por|es)\b/gi, it: /\b(il|gli|che|con|per|una|della|sono|di|è)\b/gi };
@@ -40,22 +45,45 @@
   function next() {
     const run = R.run; const it = R.q[R.i];
     if (!it) return stop();
-    const u = new SpeechSynthesisUtterance(it.text); const v = voiceFor(it.lang);
+    const v = voiceFor(it.lang);
+    if (v?.natural) return natural(it, v, run);
+    const u = new SpeechSynthesisUtterance(it.text);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = it.lang;
     u.rate = store.get('voiceRate', 1);
-    const go = (ok) => { if (run !== R.run || !R.on || R.paused) return; if (!ok) { stop(); IC.toast('The voice could not start. Try another one in the player.'); return; } R.i++; setTimeout(() => { if (run === R.run && R.on && !R.paused) next(); }, it.last ? 320 : 60); };
+    const go = (ok) => { clearTimeout(R.guard); if (run !== R.run || !R.on || R.paused) return; if (!ok) { stop(); IC.toast('The voice could not start. Try another one in the player.'); return; } R.i++; setTimeout(() => { if (run === R.run && R.on && !R.paused) next(); }, it.last ? 320 : 60); };
     u.onend = () => go(true); u.onerror = (e) => { if (!['canceled', 'interrupted'].includes(e.error)) go(false); };
     R.u = u; // keep a reference: Chrome can lose onend when the object is collected
     mark(it.el); bar(); synth.speak(u);
+    // Chrome sometimes goes silent in the middle and never says so: after a generous time, say the sentence again (twice at most), then go on.
+    clearTimeout(R.guard);
+    R.guard = setTimeout(() => { if (run !== R.run || !R.on || R.paused) return; R.run++; synth.cancel(); if (R.again === R.i) { R.tries++; } else { R.again = R.i; R.tries = 1; } if (R.tries > 2) R.i++; setTimeout(next, 250); }, 6000 + (it.text.length * 110) / u.rate);
+  }
+  const clip = (it, v) => { // the sound of one sentence, prepared while the one before is playing
+    const key = v.id + '|' + it.text; if (N.clips.has(key)) return N.clips.get(key);
+    const p = fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voice: v.id, text: it.text }) }).then((r) => { if (!r.ok) throw new Error('voice'); return r.blob(); }).then((b) => URL.createObjectURL(b));
+    p.catch(() => N.clips.delete(key)); N.clips.set(key, p);
+    if (N.clips.size > 40) { const [k, old] = N.clips.entries().next().value; N.clips.delete(k); old.then((x) => URL.revokeObjectURL(x)).catch(() => {}); }
+    return p;
+  };
+  async function natural(it, v, run) {
+    mark(it.el); bar(); R.voice = v; const ok = () => run === R.run && R.on && !R.paused;
+    try {
+      const src = await clip(it, v); if (!ok()) return;
+      const a = N.au; a.src = src; a.playbackRate = store.get('voiceRate', 1); a.preservesPitch = true;
+      a.onended = () => { if (!ok()) return; R.i++; setTimeout(() => { if (ok()) next(); }, it.last ? 260 : 40); };
+      [1, 2].forEach((n) => { const x = R.q[R.i + n], w = x && voiceFor(x.lang); if (w?.natural) clip(x, w).catch(() => {}); });
+      await a.play();
+    } catch (e) { if (e.name === 'AbortError' || !ok()) return; N.voices = []; IC.toast('The natural voice did not answer: I go on with the voice of the system.'); next(); }
   }
   function start(title, list) {
     const q = [];
     list.forEach(({ el, text: raw }) => { const lang = langOf(raw); const S = sentences(say(raw)); S.forEach((text, n) => q.push({ el, text, lang, last: n === S.length - 1 })); });
     if (!q.length) { IC.toast('Nothing to read here'); return; }
-    R.run++; synth.cancel(); Object.assign(R, { q, i: 0, on: true, paused: false, title, hash: location.hash }); bar(); setTimeout(next, 40);
+    R.run++; hush(); if (N.voices.length) fetch('/api/voice?warm').catch(() => {}); else askNatural(); Object.assign(R, { q, i: 0, on: true, paused: false, title, hash: location.hash }); bar(); setTimeout(next, 40);
   }
-  function stop() { R.run++; R.on = false; R.paused = false; synth.cancel(); mark(null); document.getElementById('raBar')?.remove(); }
-  function restart() { R.run++; synth.cancel(); if (R.on && !R.paused) setTimeout(next, 60); else bar(); }
+  const hush = () => { clearTimeout(R.guard); N.au.pause(); synth.cancel(); };
+  function stop() { R.run++; R.on = false; R.paused = false; hush(); mark(null); document.getElementById('raBar')?.remove(); }
+  function restart() { R.run++; hush(); if (R.on && !R.paused) setTimeout(next, 60); else bar(); }
   IC.readAloud = { start, stop, state: R, say, sentences, langOf, items: (el) => items(el), pageRoot: () => pageRoot() };
 
   function bar() {
@@ -70,17 +98,17 @@
         <span class="ra-title"><b>${esc(R.title)}</b><span class="num faint" id="raN"></span></span>
         <label class="ra-opt"><select class="input" data-change="raRate" aria-label="Speed">${[0.75, 0.85, 1, 1.15, 1.3].map((x) => `<option value="${x}" ${x === rate ? 'selected' : ''}>${x}×</option>`).join('')}</select></label>
         <span class="seg ra-gender" role="group" aria-label="Voice: woman or man">${[['f', 'Woman'], ['m', 'Man']].map(([k, l]) => `<button data-act="raGender" data-v="${k}" aria-pressed="${gender() === k}">${l}</button>`).join('')}</span>
-        ${V.length > 1 ? `<label class="ra-opt ra-voice"><select class="input" data-change="raVoice" data-lang="${lang}" aria-label="Voice">${V.map((v) => `<option value="${esc(v.voiceURI)}" ${v === cur ? 'selected' : ''}>${esc(v.name.replace(/\s*\((?!premium|enhanced).*$/i, ''))} · ${esc(v.lang)}</option>`).join('')}</select></label>` : ''}
+        ${V.length > 1 ? `<label class="ra-opt ra-voice"><select class="input" data-change="raVoice" data-lang="${lang}" aria-label="Voice">${V.map((v) => `<option value="${esc(v.voiceURI)}" ${v === cur ? 'selected' : ''}>${esc(v.name.replace(/\s*\((?!premium|enhanced).*$/i, ''))} · ${v.natural ? `natural, ${v.lang === 'en-gb' ? 'UK' : v.lang === 'en-us' ? 'US' : v.lang}` : esc(v.lang)}</option>`).join('')}</select></label>` : ''}
         <button class="btn sm icon-only" data-act="raStop" aria-label="Stop">${icon('x', 'sm')}</button>`;
     }
     const n = document.getElementById('raN'); if (n) n.textContent = ` ${Math.min(R.i + 1, R.q.length)}/${R.q.length}`;
   }
-  ACT.raPause = () => { R.paused = !R.paused; R.run++; synth.cancel(); bar(); if (!R.paused) setTimeout(next, 60); };
+  ACT.raPause = () => { R.paused = !R.paused; R.run++; hush(); bar(); if (!R.paused) setTimeout(next, 60); };
   ACT.raBack = () => { R.i = Math.max(0, R.i - 1); restart(); };
   ACT.raStop = stop;
   ACT.raGender = (el) => { store.set('voiceGender', el.dataset.v); restart(); bar(); };
   IC.change.raRate = (el) => { store.set('voiceRate', Number(el.value)); restart(); };
-  IC.change.raVoice = (el) => { const s = store.get('voice', {}); s[`${el.dataset.lang}-${gender()}`] = el.value; store.set('voice', s); restart(); };
+  IC.change.raVoice = (el) => { const s = store.get('voicePick', {}); s[`${el.dataset.lang}-${gender()}`] = el.value; store.set('voicePick', s); restart(); };
 
   /* ---------------- what is on the page → a list of { el, text }, in reading order */
   const SKIP = 'button, input, select, textarea, kbd, svg, script, style, nav, .src, .topbar, .rail, .bottom-nav, .ra-tools, .ra-bar, .qa-list, .ws-head, .truth, .progress-dots, .study-status, [aria-hidden="true"]';
@@ -128,7 +156,7 @@
     if (R.on && (name === 'live' || location.hash !== R.hash)) stop();
     if (['live', 'remote'].includes(name)) return;
     document.querySelectorAll('.qa-detail > article.card, .flash').forEach((c) => { const h = c.querySelector('.answer-q, .flash-q'); if (h) tools(c, h); });
-    document.querySelectorAll('#main section.card, #main article.card, #main details.card').forEach((c) => {
+    document.querySelectorAll('#main section.card:not([data-ra-skip]), #main article.card, #main details.card').forEach((c) => {
       if (c.dataset.ra || c.matches('.empty')) return;
       const d = c.tagName === 'DETAILS'; const h = d ? c.querySelector(':scope > summary') : c.querySelector(':scope > .card-head, :scope > .card-title, :scope > h2, :scope > h3, :scope > .row');
       if (!h) return; c.dataset.ra = '1';

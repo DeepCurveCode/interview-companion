@@ -185,6 +185,7 @@ When you click a request button, the app rings a bell (a named pipe at `~/Librar
 | `CV_REQUEST <lead> \| application <id>` | «Yes, prepare the CV» / «Prepare the CV» | write the CV |
 | `CV_UPDATE <analysis>` | «Update the CV with my notes» | update it with your notes on the requirements |
 | `LETTER_REQUEST <analysis>` | «Prepare the cover letter» | write the letter |
+| `RECORDING <folder> \| interview or practice` | a recording has its transcript | read it and write the analysis |
 | `SENT <application>` | (only if the app could not finish «I sent it» by itself) | complete the records |
 
 No chat open: nothing is lost, the request waits in `content/_state/leads.json`; start the watcher in the next chat. `CLAUDE.md` tells Claude Code how to close each request and restart the watcher.
@@ -278,7 +279,8 @@ Optional.
 - **Study**: one question at a time, answer hidden (`Space` shows it, `H` gives a hint, `1` `2` `3` set how well you know it).
 - **Live**: approved answers only, as short keyword cards, with your numbers and questions to ask at the side. Drafts never appear here.
 - **Go-to-market**: chapters on the market, customers, how to sell and a 30-60-90 plan, with an editable numbers model.
-- **Read aloud**: **Listen** in the top bar reads the page (or only the text you selected); the small speaker on a card reads that card; on answers and flashcards you choose question, short version or full answer (`R` in Study). In the player: pause, back one sentence, speed, woman or man, voice. It is switched off in Live, so it cannot speak during a real call.
+- **Read aloud**: **Listen** in the top bar reads the page (or only the text you selected); the small speaker on a card reads that card; on answers and flashcards you choose question, short version or full answer (`R` in Study). In the player: pause, back one sentence, speed, woman or man, voice. It is switched off in Live, so it cannot speak during a real call. For natural voices (free, made on your computer, about 700 MB), run `bash scripts/voice/install.sh` once: it needs [uv](https://docs.astral.sh/uv/). Without it the app uses the voices of your system.
+- **Record**: the button in the interview, in Live and in Study records a real call or a practice round, saves the audio every 5 seconds, writes the transcript on your computer and shows it in **Log → Recordings** with the player, your speaking time and the analysis of your answers by Claude Code. The default records **only your voice** (wear headphones). «Everyone on the call» needs their agreement first: in many countries recording people without it is a crime. You can also add an audio file you already have. Use Chrome. Needs `brew install ffmpeg whisper-cpp` and a model in `~/.cache/whisper/` ([ggml-large-v3-turbo.bin](https://huggingface.co/ggerganov/whisper.cpp), and `ggml-silero-v5.1.2.bin` to skip the silences); without them you keep the audio, without a transcript.
 - **Story bank** (`#/stories`): filter your stories by industry, outcome, role and theme; star them per interview; write «my version» in your words.
 - **What I said** (`#/register`): what you declared in each process (numbers, salary, dates), so you stay consistent.
 - **Debrief** after each round: the questions you were really asked and how it went.
@@ -334,7 +336,8 @@ Some forms ask for a link instead of a file. With `cvLink.enabled: true`, **Read
 
 - Your data (`profile.json`, `content/` except the template, `data/`, `.remote-pin`) is in `.gitignore`. **Check `git status` before every commit.**
 - The app listens on `127.0.0.1` only, unless you set `HOST`.
-- Read aloud uses only the voices installed on your device: the browser's online voices are not offered, because they would send your text to a third party. Blurred money figures are not spoken.
+- Read aloud uses the natural voices made on your computer, or the voices installed on your device: the browser's online voices are not offered, because they would send your text to a third party. Blurred money figures are not spoken.
+- Recordings and transcripts stay in `content/_recordings/` (ignored by git). The audio never leaves your computer; for the analysis Claude reads the text of the transcript. Other websites cannot start, read or delete a recording.
 - AI calls go through your own Claude Code, with no tools and no connectors, from an empty folder. Customer names in your stories are replaced by their alias before they reach the AI.
 - Codex and Claude Code never apply, sign in or write to anyone for you.
 

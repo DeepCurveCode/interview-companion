@@ -10,6 +10,7 @@ content/*
 data/
 profile.json
 .remote-pin
+private/
 
 # Render cache of CV pages (made by the app)
 .cv-render/

@@ -59,7 +59,7 @@ V.live = (r) => {
       <b style="font-size:var(--fs-15)">${esc(p.company)}</b><span class="faint hide-md">${esc(p.stage)} · ${esc(p.format || '')}</span>
       <span style="flex:1"></span>
       <span class="faint hide-md" style="font-size:var(--fs-12)"><kbd>1</kbd>–<kbd>${qs.length}</kbd> topics · <kbd>/</kbd> search · <kbd>F</kbd> follow-ups · <kbd>R</kbd> restart timer</span>
-      <button class="btn ghost sm icon-only" data-act="theme" aria-label="Toggle theme">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
+      ${IC.recBtn ? IC.recBtn(pid, 'btn ghost sm') : ''}<button class="btn ghost sm icon-only" data-act="theme" aria-label="Toggle theme">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
     </header>
     <div class="live-grid">
       <nav class="live-topics" aria-label="Topics">
@@ -131,7 +131,7 @@ V.study = (r) => {
   const mastered = all.filter((x) => IC.studyStatus(pid, x.id) === 'mastered').length;
   return `<div style="min-height:100vh;background:var(--bg)"><header class="live-top" style="background:var(--bg);border-bottom:0">
       <a class="btn ghost sm" href="#/i/${pid}/qa">${icon('x')}<span class="hide-sm">Exit</span></a><b>Study<span class="hide-sm"> · ${esc(p.company)}</span></b>
-      <span style="flex:1"></span><span class="num faint hide-sm" style="font-size:var(--fs-13)">${mastered}/${all.length} mastered</span>
+      <span style="flex:1"></span><span class="num faint hide-sm" style="font-size:var(--fs-13)">${mastered}/${all.length} mastered</span>${IC.recBtn ? IC.recBtn(pid, 'btn ghost sm', 'practice') : ''}
       <div class="seg"><button data-act="studyOnly" data-pid="${pid}" data-v="all" aria-pressed="${only === 'all'}">All</button><button data-act="studyOnly" data-pid="${pid}" data-v="todo" aria-pressed="${only === 'todo'}">Not mastered</button></div>
     </header>
     <div class="study-shell">

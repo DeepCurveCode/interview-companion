@@ -34,7 +34,7 @@ V.i = (r) => {
       <span class="ws-logo" style="background:${IC.colorFor(p.company)}">${IC.initials(p.company)}</span>
       <div style="min-width:0"><h1 class="ws-name">${esc(p.company)}</h1><div class="ws-role"><span>${esc(p.role)}</span><span class="faint">·</span><span>${esc(p.stage)}, <span class="num">${IC.fmtDate(p.date)}</span></span>${when}</div></div>
       <div class="ws-actions"><a class="row" href="#/i/${pid}/brief" style="text-decoration:none;color:var(--ink-2);gap:8px;margin-right:6px" title="Readiness">${IC.ring(rd, true)}<span style="font-size:var(--fs-13);font-weight:650;color:${rd.color}">${rd.level}</span></a>
-        <a class="btn" href="#/study/${pid}">${icon('cards')}Study</a><a class="btn live" href="#/live/${pid}"><span class="live-dot"></span>Go live</a></div>
+        ${IC.recBtn ? IC.recBtn(pid) : ''}<a class="btn" href="#/study/${pid}">${icon('cards')}Study</a><a class="btn live" href="#/live/${pid}"><span class="live-dot"></span>Go live</a></div>
     </div>
     <nav class="tabs ws-tabs" aria-label="${esc(p.company)} sections">${IC.TABS.map((t) => `<a class="tab" href="#/i/${pid}/${t.id}" ${t.id === T.id ? 'aria-current="page"' : ''}>${t.label}${counts[t.id] ? `<span class="n">${counts[t.id]}</span>` : ''}</a>`).join('')}</nav>
   </div></div>`;
@@ -316,7 +316,8 @@ TABV.open = (p) => {
 IC.change.tick = (el) => { const t = store.get('ticks', {}); const l = new Set(t[el.dataset.pid] || []); el.checked ? l.add(el.dataset.id) : l.delete(el.dataset.id); t[el.dataset.pid] = [...l]; store.set('ticks', t); IC.rerender(); };
 
 /* ---------------- Log (actual questions) */
-TABV.log = (p) => {
+TABV.log = (p) => (IC.recordingsBlock ? IC.recordingsBlock(p) : '') + logRounds(p);
+const logRounds = (p) => {
   const logs = store.get('debriefs', []).filter((l) => l.pid === p.id).reverse();
   if (!logs.length) return `<div class="empty" style="padding:48px">${icon('notebook')}<b>No rounds logged yet</b><span>Right after a call, the 3-minute debrief fills this log and updates the application.</span><a class="btn primary" href="#/debrief/${p.id}">${icon('pen')}Debrief now</a></div>`;
   const R = { well: 'Went well', fine: 'Fine', improve: 'To improve' };

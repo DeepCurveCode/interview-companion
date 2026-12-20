@@ -10,6 +10,7 @@
 //   GET  /api/analyses                 every content/_analyses/<id>.json, newest first, with <id>.jd.md as `jdText`
 //   POST /api/analyses/<id>            writes one analysed position (record → .json, jdText → .jd.md)
 //   POST /api/applications/from-analysis   creates (or updates) the application of an analysed position: To send / archived
+//   /api/recordings…                   record an interview, transcript on this computer, analysis (scripts/recordings, 20/12/2026)
 // Applications live in files, not in the browser, so Claude Code and the page read the same data.
 import * as PROFILE from './scripts/profile.mjs'
 import { cpSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, watch, writeFileSync } from 'node:fs'
@@ -161,9 +162,20 @@ export default function jobSearchApi() {
         console.log(`[cv-check] cannot watch the CV folder: ${e.message}`)
       }
 
+      let recApi = null, voiceApi = null
       server.middlewares.use(async (req, res, next) => {
         const url = decodeURIComponent((req.url || '').split('?')[0])
         try {
+          // Natural voice for «Listen» (20/12/2026): scripts/voice/voice.mjs
+          if (url === '/api/voice') {
+            voiceApi = voiceApi || (await import(pathToFileURL(join(root, 'scripts', 'voice', 'voice.mjs')).href)).default({ root, send, readBody })
+            return await voiceApi(req, res, req.url)
+          }
+          // Interview recordings (20/12/2026): scripts/recordings/recordings.mjs
+          if (url === '/api/recordings' || url.startsWith('/api/recordings/')) {
+            if (!recApi) { const [{ default: recordings }, { ring }] = await Promise.all(['recordings/recordings.mjs', 'leads/leads.mjs'].map((f) => import(pathToFileURL(join(root, 'scripts', f)).href))); recApi = recordings({ root, send, readBody, ring }) }
+            return await recApi(req, res, req.url)
+          }
           if (req.method === 'GET' && url === '/api/applications') {
             const list = readdirSync(appDir)
               .filter((n) => n.endsWith('.json'))

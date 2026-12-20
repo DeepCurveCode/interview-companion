@@ -3,6 +3,7 @@
 #   CV_REQUEST <lead>      «Yes, prepare the CV» / «Prepare the CV» (analysis done, no CV yet)
 #   CV_UPDATE <analysis>   «Update the CV with my notes»
 #   LETTER_REQUEST <analysis>  «Prepare the cover letter»
+#   RECORDING <folder>     a recorded interview has its transcript: read it and write analysis.json (CLAUDE.md, «Recordings»)
 #   SENT <application>     only if the app could not complete a sent application by itself (scripts/leads/after-send.mjs)
 # It does not poll: after one look at what is waiting, it sleeps on a bell (named pipe) that the app rings when the user clicks.
 # Nothing else wakes the chat. Run it in the background; start it again after the request is done.
@@ -32,6 +33,10 @@ for f in glob.glob("content/_applications/*.json"):
     try: a=json.load(open(f,encoding="utf8"))
     except Exception: continue
     if a.get("status")=="applied" and not any(e.get("type")=="applied" for e in a.get("events") or []) and time.time()-os.path.getmtime(f)>15 and "SENT "+a["id"] not in seen: out.append((str(a.get("date")),"SENT "+a["id"]))
+for f in glob.glob("content/_recordings/*/*/meta.json"):
+    try: m=json.load(open(f,encoding="utf8"))
+    except Exception: continue
+    if m.get("state")=="ready" and (m.get("analysis") or {}).get("state")=="requested": out.append((m["analysis"].get("at",""),"RECORDING "+os.path.dirname(f)+" | "+m["kind"]))
 for _,t in sorted(out): print(t)
 ' 2>/dev/null)
   if [ -n "$r" ]; then printf '%s\n' "$r"; exit 0; fi
