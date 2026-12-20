@@ -760,3 +760,14 @@ body:has(.coach) .bottom-nav{display:none}
 .coach-card.new{border-left:3px solid var(--accent)}
 .coach-card p{font-size:var(--fs-20);line-height:1.45}
 .coach-card p.push{font-size:var(--fs-15);color:var(--ink-2);border-top:1px solid var(--line);padding-top:10px}
+
+/* People: a talk or podcast, part by part */
+.talk-part{border-top:1px solid var(--line);margin-top:var(--s-5);padding-top:var(--s-4);max-width:78ch}
+.talk-part h3{font-size:var(--fs-17);margin:0 0 8px}
+.talk-part h3 .num{font-size:var(--fs-13);font-weight:500;margin-right:6px}
+.talk-phrase{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-top:10px}
+.talk-phrase p:first-child{font-style:italic}
+.talk-phrase p+p{color:var(--ink-2);font-size:var(--fs-14)}
+.talk-part details{margin-top:12px}
+.talk-part summary{cursor:pointer;color:var(--ink-2);font-size:var(--fs-14);padding:6px 0}
+.talk-part details p{margin-top:8px;font-size:var(--fs-14);line-height:1.6}

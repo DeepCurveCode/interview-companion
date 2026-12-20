@@ -114,7 +114,7 @@
   IC.change.raVoice = (el) => { const s = store.get('voicePick', {}); s[`${el.dataset.lang}-${gender()}`] = el.value; store.set('voicePick', s); restart(); };
 
   /* ---------------- what is on the page → a list of { el, text }, in reading order */
-  const SKIP = 'button, input, select, textarea, kbd, svg, script, style, nav, .src, .topbar, .rail, .bottom-nav, .ra-tools, .ra-bar, .qa-list, .ws-head, .truth, .progress-dots, .study-status, [aria-hidden="true"]';
+  const SKIP = 'button, input, select, textarea, kbd, svg, script, style, nav, .src, .topbar, .rail, .bottom-nav, .ra-tools, .ra-bar, .qa-list, .ws-head, .truth, .progress-dots, .study-status, .ra-quiet, [aria-hidden="true"]';
   const clean = (el) => { const c = el.cloneNode(true); c.querySelectorAll(SKIP + (store.get('blur', true) ? ', .priv' : '')).forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }; // blurred money figures are never spoken
   const inline = (el) => /^(inline|contents|none)/.test(getComputedStyle(el).display);
   const shown = (el) => (el.checkVisibility ? el.checkVisibility() : el.offsetParent !== null);

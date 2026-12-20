@@ -124,11 +124,18 @@ TABV.company = (p) => {
 };
 
 /* ---------------- People */
+/* A talk, podcast or article of this person, part by part: what they say, their phrases with a translation, the original words (person.talks) */
+const talkOf = (t) => `<section class="card talk"><div class="card-head"><h2 class="card-title display">${esc(t.title)}</h2>${/^https?:/.test(t.link || '') ? `<a class="btn sm" href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.linkLabel || 'Open')}</a>` : ''}</div>
+  <p class="muted">${esc(t.about || '')}</p>${t.note ? `<p class="faint" style="font-size:var(--fs-13);margin-top:6px">${esc(t.note)}</p>` : ''}
+  ${(t.parts || []).map((x) => `<section class="talk-part"><h3><span class="num faint">${esc(x.time || '')}</span> ${esc(x.topic)}</h3>
+    <ul class="bullets">${(x.says || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+    ${(x.phrases || []).map((f) => `<div class="talk-phrase"><p class="ra-quiet" lang="${esc(x.lang || '')}">«${esc(f.o)}»</p><p>${esc(f.e)}</p></div>`).join('')}
+    ${(x.original || []).length ? `<details class="ra-quiet"><summary>All the original words</summary><div lang="${esc(x.lang || '')}">${x.original.map((o) => `<p><b>${esc(o.who)}:</b> ${esc(o.text)}</p>`).join('')}</div></details>` : ''}</section>`).join('')}</section>`;
 TABV.people = (p) => `<div class="stack s6">${(p.people || []).map((x) => `<section class="card"><div class="row" style="flex-wrap:nowrap;gap:14px;margin-bottom:var(--s-4)"><span class="ws-logo" style="background:var(--sunken);color:var(--ink-2)">${icon('user', 'lg')}</span><div><h2 class="card-title display">${esc(x.name)}</h2><p class="muted">${esc(x.role)} · ${esc(x.stage)}</p></div></div>
   <div class="person"><div><div class="overline" style="margin-bottom:8px;color:var(--fact)">Verified · ${(x.verified || []).length}</div><ul class="vlist">${(x.verified || []).map((v) => `<li>${esc(v.text)}${src(v.source)}</li>`).join('')}</ul>
     ${(x.unverified || []).length ? `<div class="overline" style="margin:16px 0 8px;color:var(--hypo)">Not verified · ${x.unverified.length}</div><ul class="vlist">${x.unverified.map((v) => `<li class="unv">${esc(v)}</li>`).join('')}</ul>` : ''}</div>
   <div>${(x.priorities || []).length ? `<div class="overline" style="margin-bottom:8px">What they will score</div><div class="stack s3">${x.priorities.map((c) => `<div class="card sunk" style="padding:12px 14px"><b>${esc(c.criterion)}</b><p class="muted" style="font-size:var(--fs-14);margin-top:2px">${esc(c.signal)}</p></div>`).join('')}</div>` : `<div class="empty">${icon('help')}<b>No scoring criteria yet</b><span>Ask about this person in the round before.</span></div>`}
-    ${(x.avoid || []).length ? `<div class="overline" style="margin:16px 0 8px;color:var(--verify)">Avoid</div><ul class="bullets minus">${x.avoid.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div></div></section>`).join('')}</div>`;
+    ${(x.avoid || []).length ? `<div class="overline" style="margin:16px 0 8px;color:var(--verify)">Avoid</div><ul class="bullets minus">${x.avoid.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div></div></section>${(x.talks || []).map(talkOf).join('')}`).join('')}</div>`;
 
 /* ---------------- Go-to-market */
 /* Standard chapters (18/12/2026): every interview has industries in the role's territory,
