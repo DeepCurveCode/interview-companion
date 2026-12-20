@@ -75,18 +75,21 @@
       await a.play();
     } catch (e) { if (e.name === 'AbortError' || !ok()) return; N.voices = []; IC.toast('The natural voice did not answer: I go on with the voice of the system.'); next(); }
   }
-  function start(title, list) {
-    const q = [];
-    list.forEach(({ el, text: raw }) => { const lang = langOf(raw); const S = sentences(say(raw)); S.forEach((text, n) => q.push({ el, text, lang, last: n === S.length - 1 })); });
+  function start(title, list, at) { // at = { item, head, rest }: begin from a word inside one of the items
+    const q = []; let from = 0;
+    const add = (el, raw, lang) => { const S = sentences(say(raw)); S.forEach((text, n) => q.push({ el, text, lang, last: n === S.length - 1 })); };
+    list.forEach((x) => { const lang = langOf(x.text); if (at?.item === x) { add(x.el, at.head, lang); from = q.length; add(x.el, at.rest, lang); } else add(x.el, x.text, lang); });
     if (!q.length) { IC.toast('Nothing to read here'); return; }
-    R.run++; hush(); if (N.voices.length) fetch('/api/voice?warm').catch(() => {}); else askNatural(); Object.assign(R, { q, i: 0, on: true, paused: false, title, hash: location.hash }); bar(); setTimeout(next, 40);
+    if (!at && !store.get('raWord', false)) IC.toast('Click any word to start from there');
+    R.run++; hush(); if (N.voices.length) fetch('/api/voice?warm').catch(() => {}); else askNatural(); Object.assign(R, { q, src: list, i: Math.min(from, q.length - 1), on: true, paused: false, title, hash: location.hash }); bar(); setTimeout(next, 40);
   }
   const hush = () => { clearTimeout(R.guard); N.au.pause(); synth.cancel(); };
-  function stop() { R.run++; R.on = false; R.paused = false; hush(); mark(null); document.getElementById('raBar')?.remove(); }
+  function stop() { R.run++; R.on = false; R.paused = false; document.body.classList.remove('ra-on'); hush(); mark(null); document.getElementById('raBar')?.remove(); }
   function restart() { R.run++; hush(); if (R.on && !R.paused) setTimeout(next, 60); else bar(); }
   IC.readAloud = { start, stop, state: R, say, sentences, langOf, items: (el) => items(el), pageRoot: () => pageRoot() };
 
   function bar() {
+    document.body.classList.add('ra-on');
     let b = document.getElementById('raBar');
     if (!b) { b = document.createElement('div'); b.id = 'raBar'; b.className = 'ra-bar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Read aloud'); document.body.appendChild(b); }
     const lang = R.q[R.i]?.lang || 'en', rate = store.get('voiceRate', 1), V = voicesFor(lang), cur = voiceFor(lang);
@@ -95,7 +98,7 @@
       b.dataset.key = key;
       b.innerHTML = `<button class="btn sm icon-only primary" data-act="raPause" aria-label="${R.paused ? 'Continue' : 'Pause'}">${icon(R.paused ? 'play' : 'pause', 'sm')}</button>
         <button class="btn sm icon-only" data-act="raBack" aria-label="Back one sentence" title="Back one sentence">${icon('undo', 'sm')}</button>
-        <span class="ra-title"><b>${esc(R.title)}</b><span class="num faint" id="raN"></span></span>
+        <span class="ra-title" title="Click any word on the page to start from there"><b>${esc(R.title)}</b><span class="num faint" id="raN"></span></span>
         <label class="ra-opt"><select class="input" data-change="raRate" aria-label="Speed">${[0.75, 0.85, 1, 1.15, 1.3].map((x) => `<option value="${x}" ${x === rate ? 'selected' : ''}>${x}×</option>`).join('')}</select></label>
         <span class="seg ra-gender" role="group" aria-label="Voice: woman or man">${[['f', 'Woman'], ['m', 'Man']].map(([k, l]) => `<button data-act="raGender" data-v="${k}" aria-pressed="${gender() === k}">${l}</button>`).join('')}</span>
         ${V.length > 1 ? `<label class="ra-opt ra-voice"><select class="input" data-change="raVoice" data-lang="${lang}" aria-label="Voice">${V.map((v) => `<option value="${esc(v.voiceURI)}" ${v === cur ? 'selected' : ''}>${esc(v.name.replace(/\s*\((?!premium|enhanced).*$/i, ''))} · ${v.natural ? `natural, ${v.lang === 'en-gb' ? 'UK' : v.lang === 'en-us' ? 'US' : v.lang}` : esc(v.lang)}</option>`).join('')}</select></label>` : ''}
@@ -126,7 +129,7 @@
     }
     const kids = [...root.children].filter((c) => c.tagName === 'TEXTAREA' || !c.matches(SKIP));
     if (kids.every((c) => inline(c) && [...c.querySelectorAll('*')].every((d) => d.matches(SKIP) || d.closest('svg') || inline(d)))) { const text = clean(root); if (text) out.push({ el: root, text }); return out; }
-    root.childNodes.forEach((n) => { if (n.nodeType === 3) { const t = n.textContent.trim(); if (/[\p{L}\d]{2}/u.test(t)) out.push({ el: root, text: t }); } else if (n.nodeType === 1) items(n, out); });
+    root.childNodes.forEach((n) => { if (n.nodeType === 3) { const t = n.textContent.trim(); if (/[\p{L}\d]{2}/u.test(t)) out.push({ el: root, text: t, node: n }); } else if (n.nodeType === 1) items(n, out); });
     return out;
   }
   const title = (c) => (c.querySelector('.card-title, h1, h2, h3, summary b, b')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -138,6 +141,27 @@
     full: (c) => { const d = c.querySelector('.answer-body'); const x = d?.closest('details'); if (x) x.open = true; return ['Full answer', part(d || c, 'p')]; },
     card: (c) => { if (c.tagName === 'DETAILS') c.open = true; return [title(c) || 'Card', items(c)]; },
   };
+
+  /* ---------------- while it is on: click a word and the voice starts from there */
+  const caret = (x, y) => { if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p && [p.offsetNode, p.offset]; } const r = document.caretRangeFromPoint?.(x, y); return r && [r.startContainer, r.startOffset]; };
+  const within = (a, na, b, nb) => { const r = document.createRange(); r.setStart(a, na); r.setEnd(b, nb); const d = document.createElement('div'); d.append(r.cloneContents()); return clean(d); };
+  function wordAt(e) {
+    if (e.target.closest('a, button, input, select, textarea, summary, label, [data-act], [contenteditable], .priv') || String(getSelection() || '').trim()) return null;
+    const c = caret(e.clientX, e.clientY), node = c?.[0]; if (!node || node.nodeType !== 3 || node.parentElement.closest(SKIP)) return null;
+    const t = node.data, stop = (n) => !/[^\s(«“"]/.test(t[n] || ' '); let a = Math.min(c[1], t.length - 1), z; while (a > 0 && !stop(a - 1)) a--; z = a; while (z < t.length && !stop(z)) z++; if (z === a) return null;
+    const r = document.createRange(); r.setStart(node, a); r.setEnd(node, z); if (![...r.getClientRects()].some((b) => e.clientX >= b.left - 6 && e.clientX <= b.right + 6 && e.clientY >= b.top - 6 && e.clientY <= b.bottom + 6)) return null; // a click beside the text does nothing
+    return { node, a };
+  }
+  function fromWord({ node, a }) {
+    const of = (L) => L.filter((x) => x.el?.isConnected && (x.node ? x.node === node : x.el.contains(node))).pop();
+    let list = R.src || [], item = of(list), name = R.title; if (!item) { list = items(pageRoot()); item = of(list); name = document.title.replace(/ · Interview Companion$/, ''); } if (!item) return false; // another card: from there to the end of the page
+    let head, rest;
+    if (item.el.tagName === 'TR') { const C = [...item.el.children], n = C.findIndex((x) => x.contains(node)); head = C.slice(0, n).map(clean).concat(within(C[n], 0, node, a)).filter(Boolean).join('. '); rest = [within(node, a, C[n], C[n].childNodes.length), ...C.slice(n + 1).map(clean)].filter(Boolean).join('. '); }
+    else if (item.node) { head = node.data.slice(0, a); rest = node.data.slice(a); }
+    else { head = within(item.el, 0, node, a); rest = within(node, a, item.el, item.el.childNodes.length); }
+    if (!/[\p{L}\d]/u.test(rest)) return false; start(name, list, { item, head, rest }); return true;
+  }
+  addEventListener('click', (e) => { if (!R.on || e.button || e.detail > 1 || !(e.target instanceof Element) || e.target.closest('.ra-bar')) return; const w = wordAt(e); if (w && fromWord(w)) store.set('raWord', true); });
 
   /* ---------------- buttons: added after each render. Every page: «Listen» in the top bar (or the selected text).
      Every card with a title: a small speaker. Answers and flashcards: question, short version, full answer. */

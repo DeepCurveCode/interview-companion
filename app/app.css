@@ -710,6 +710,8 @@ table.t td.num{text-align:right;white-space:nowrap}
 .ra-mini{margin:-4px -6px -4px 0;flex:none;color:var(--ink-2)}
 .ra-host{position:relative}.ra-corner{position:absolute;top:14px;right:16px;margin:0}
 .ra-now{background:var(--accent-soft, color-mix(in srgb, var(--accent) 14%, transparent));border-radius:6px;box-shadow:0 0 0 4px var(--accent-soft, color-mix(in srgb, var(--accent) 14%, transparent))}
+/* Listen is on: the text can be clicked */
+.ra-on #main :is(p,li,h1,h2,h3,td,dd,dt,blockquote),.ra-on .sheet-body :is(p,li,h3,td),.ra-on .study-shell :is(p,li,h2){cursor:pointer}
 .ra-bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;max-width:min(760px,calc(100vw - 24px));padding:8px 10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
 .ra-gender button{min-height:28px;padding:4px 9px}
 .ra-title{min-width:0;flex:1;font-size:var(--fs-13);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
