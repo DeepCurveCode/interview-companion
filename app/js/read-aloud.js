@@ -36,7 +36,7 @@
     .replace(/([€$£])\s?(\d[\d.,]*)\s?[–-]\s?(\d[\d.,]*)\s?(bn|[kmb])?\b/gi, (_, c, a, b, m) => `${a} to ${b}${MAG[(m || '').toLowerCase()] || ''} ${CUR[c]}`)
     .replace(/([€$£])\s?(\d(?:[\d.,]*\d)?)\s?(bn|[kmb])?\b/gi, (_, c, n, m) => `${n}${MAG[(m || '').toLowerCase()] || ''} ${CUR[c]}`)
     .replace(/(\d)\s?[–]\s?(\d)/g, '$1 to $2').replace(/±\s?/g, 'plus or minus ').replace(/~\s?/g, 'about ').replace(/(^|[\s(])\+(\d)/g, '$1plus $2').replace(/(\d)\+/g, '$1 plus')
-    .replace(/\s*(→|·|•|\||—)\s*/g, ', ').replace(/\s\/\s/g, ', ').replace(/[«»“”"*_`#]/g, '').replace(/\s+([,.;:!?])/g, '$1').trim();
+    .replace(/\s*(→|·|•|\||—)\s*/g, ', ').replace(/\s\/\s/g, ', ').replace(/[«»“”"*_`#]/g, '').replace(/\s+([,.;:!?])/g, '$1').replace(/([.!?]),/g, '$1').trim();
   const sentences = (t) => (t.match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|[.!?…](?=\S)[^.!?…]*)*[.!?…]*/g) || [t]).map((x) => x.trim()).filter((x) => /[\p{L}\d]/u.test(x));
 
   /* ---------------- player: one sentence at a time (Chrome cuts long texts; pause = stop and restart the sentence) */
@@ -80,7 +80,7 @@
     const add = (el, raw, lang) => { const S = sentences(say(raw)); S.forEach((text, n) => q.push({ el, text, lang, last: n === S.length - 1 })); };
     list.forEach((x) => { const lang = langOf(x.text); if (at?.item === x) { add(x.el, at.head, lang); from = q.length; add(x.el, at.rest, lang); } else add(x.el, x.text, lang); });
     if (!q.length) { IC.toast('Nothing to read here'); return; }
-    if (!at && !store.get('raWord', false)) IC.toast('Click any word to start from there');
+    if (!at && !R.hinted && !store.get('raWord', false)) { R.hinted = true; IC.toast('Click any word to start from there'); }
     R.run++; hush(); if (N.voices.length) fetch('/api/voice?warm').catch(() => {}); else askNatural(); Object.assign(R, { q, src: list, i: Math.min(from, q.length - 1), on: true, paused: false, title, hash: location.hash }); bar(); setTimeout(next, 40);
   }
   const hush = () => { clearTimeout(R.guard); N.au.pause(); synth.cancel(); };
@@ -167,6 +167,20 @@
      Every card with a title: a small speaker. Answers and flashcards: question, short version, full answer. */
   const mini = () => `<button class="btn sm ghost icon-only ra-mini" data-act="raPlay" data-what="card" aria-label="Read this card aloud" title="Read this card aloud">${icon('volume', 'sm')}</button>`;
   ACT.raPlay = (el, e) => { e?.preventDefault?.(); const c = el.closest('[data-ra]'); if (!c) return; const [t, L] = WHAT[el.dataset.what](c); start(t, L); };
+  /* Q&A: a speaker on every question of the list (opens it, then question and answer) and on every part of the answer */
+  const small = (act, label) => `<button class="btn sm ghost icon-only ra-mini ra-here" data-act="${act}" aria-label="${label}" title="${label}">${icon('volume', 'sm')}</button>`;
+  ACT.raQuestion = (el, e) => {
+    e?.preventDefault?.(); const href = el.closest('.q-item').getAttribute('href'); stop(); if (location.hash !== href) location.hash = href;
+    const go = (n) => { const c = document.querySelector('.qa.has-detail .qa-detail > article.card'); if (location.hash !== href) return; if (!c || !document.querySelector('.q-item[aria-current]')?.matches(`[href="${CSS.escape(href)}"], [href="${href}"]`)) return n < 40 ? setTimeout(go, 50, n + 1) : undefined; const full = WHAT.full(c)[1]; start('Question and answer', [...WHAT.question(c)[1], ...(full.length ? full : WHAT.short(c)[1])]); };
+    setTimeout(go, 60, 0);
+  };
+  ACT.raPart = (el, e) => {
+    e?.preventDefault?.(); const li = el.closest('li'); if (li) return start('Follow-up', [{ el: li, text: clean(li) }]);
+    const h = el.closest('.overline'); const d = h.closest('details'); if (d && h.tagName === 'SUMMARY') d.open = true; start(clean(h), items(h.nextElementSibling));
+  };
+  function answerParts(c) {
+    c.querySelectorAll('.overline').forEach((h) => { const n = h.nextElementSibling; if (h.querySelector('.ra-here') || !n?.matches('ul, .answer-body') || !n.textContent.trim()) return; h.insertAdjacentHTML('beforeend', small('raPart', 'Listen to this part')); if (/^follow/i.test(h.textContent.trim())) n.querySelectorAll(':scope > li').forEach((li) => li.insertAdjacentHTML('beforeend', small('raPart', 'Listen to this follow-up'))); });
+  }
   let picked = '';
   addEventListener('pointerdown', (e) => { if (e.target.closest?.('[data-act="raPage"]')) picked = String(getSelection() || '').trim(); }, true);
   ACT.raPage = () => { const sel = picked; picked = ''; if (R.on) return stop(); if (sel) return start('Selected text', sel.split(/\n+/).map((text) => ({ el: null, text }))); start(document.title.replace(/ · Interview Companion$/, ''), items(pageRoot())); };
@@ -180,6 +194,8 @@
     if (R.on && (name === 'live' || location.hash !== R.hash)) stop();
     if (['live', 'remote'].includes(name)) return;
     document.querySelectorAll('.qa-detail > article.card, .flash').forEach((c) => { const h = c.querySelector('.answer-q, .flash-q'); if (h) tools(c, h); });
+    document.querySelectorAll('.qa-detail > article.card').forEach(answerParts);
+    document.querySelectorAll('.qa-list .q-item').forEach((a) => { if (!a.querySelector('.ra-here')) a.insertAdjacentHTML('beforeend', small('raQuestion', 'Listen to the question and the answer')); });
     document.querySelectorAll('#main section.card:not([data-ra-skip]), #main article.card, #main details.card').forEach((c) => {
       if (c.dataset.ra || c.matches('.empty')) return;
       const d = c.tagName === 'DETAILS'; const h = d ? c.querySelector(':scope > summary') : c.querySelector(':scope > .card-head, :scope > .card-title, :scope > h2, :scope > h3, :scope > .row');
