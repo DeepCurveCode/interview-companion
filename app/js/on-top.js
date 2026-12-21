@@ -15,10 +15,13 @@
   /* the small window: the same app in a frame, at the hash given */
   const open = async (hash, coachSize) => {
     const pw = await documentPictureInPicture.requestWindow({ width: Math.min(coachSize ? 460 : 520, screen.availWidth), height: Math.min(coachSize ? 820 : 760, screen.availHeight - 60) });
-    const d = pw.document; d.title = document.title;
+    // the same look as this window: Chrome calls the small window dark, so «system» would turn dark there even on a light Mac
+    const th = document.documentElement.dataset.theme, look = th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    const d = pw.document; d.title = document.title; d.documentElement.style.colorScheme = look;
     d.body.style.cssText = 'margin:0;height:100vh;overflow:hidden;background:' + getComputedStyle(document.body).backgroundColor;
     const f = d.createElement('iframe'); f.src = location.origin + location.pathname + hash; f.title = document.title; f.allow = 'microphone; autoplay; clipboard-write';
-    f.style.cssText = 'border:0;width:100%;height:100%;display:block'; d.body.append(f);
+    f.style.cssText = 'border:0;width:100%;height:100%;display:block;color-scheme:' + look; d.body.append(f);
+    f.addEventListener('load', () => { try { const r = f.contentDocument.documentElement; if (r.dataset.theme === 'system') r.dataset.theme = look; } catch {} });
     pw.addEventListener('pagehide', () => setTimeout(paint, 0)); paint(); return pw;
   };
   IC.onTop = { can, framed, open, pinned };
