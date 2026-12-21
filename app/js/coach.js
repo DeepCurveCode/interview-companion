@@ -62,12 +62,14 @@
   const wav = (f) => { const b = new ArrayBuffer(44 + f.length * 2), v = new DataView(b), s = (o, t) => [...t].forEach((c, n) => v.setUint8(o + n, c.charCodeAt(0))); s(0, 'RIFF'); v.setUint32(4, 36 + f.length * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, f.length * 2, true); f.forEach((x, n) => v.setInt16(44 + n * 2, Math.max(-1, Math.min(1, x)) * 32767, true)); return b; };
   const take = (a, z) => { const out = new Float32Array(Math.max(0, z - a)); let p = 0; for (const c of M.pcm) { const i = Math.max(a, p), j = Math.min(z, p + c.length); if (j > i) out.set(c.subarray(i - p, j - p), i - a); p += c.length; } return out; };
   const hush = () => { M.run++; M.on = false; M.ready = false; M.stream?.getTracks().forEach((t) => t.stop()); M.ctx?.close().catch(() => {}); M.ctx = M.stream = null; micBtn(); };
+  // the Coach only listens: no output device is opened (sinkId none), so pressing Speak makes no click on the speakers (21/12/2026)
+  const silent = () => { try { return new AudioContext({ sampleRate: RATE, sinkId: { type: 'none' } }); } catch { return new AudioContext({ sampleRate: RATE }); } };
   async function speak() {
     if (M.on) return; const run = ++M.run; const mine = () => run === M.run; Object.assign(M, { on: true, used: true, ready: false, pcm: [], n: 0, first: -1, last: 0, floor: 0.01, end: false, lang: '' }); IC.readAloud?.stop(); micBtn();
     try {
       const [s] = await Promise.all([navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), fetch('/api/coach/hear')]);
       if (!mine()) { s.getTracks().forEach((t) => t.stop()); return; }
-      M.stream = s; const ctx = (M.ctx = new AudioContext({ sampleRate: RATE })); await ctx.resume();
+      M.stream = s; const ctx = (M.ctx = silent()); await ctx.resume();
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob(["registerProcessor('tap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1600);this.n=0}process(i){const c=i[0][0];if(c)for(const x of c){this.b[this.n++]=x;if(this.n===1600){this.port.postMessage(this.b.slice());this.n=0}}return true}})"], { type: 'text/javascript' })));
       const tap = new AudioWorkletNode(ctx, 'tap'); ctx.createMediaStreamSource(s).connect(tap); tap.connect(ctx.destination); M.ready = true; micBtn();
       tap.port.onmessage = (e) => { // 0.1 s of sound
