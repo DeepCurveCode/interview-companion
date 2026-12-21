@@ -6,7 +6,7 @@
 //   GET|POST /api/coach/hear        loads the speech recognition | WAV in, {text, lang} out
 // Personal rules (what never to say) are in profile.json → coach.rules.
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -67,11 +67,15 @@ export default function coach({ root }) {
       const now = profileFile ? JSON.parse(readFileSync(profileFile, 'utf8')) : profile // read again: the rules may have changed
       return `${RULES(now.firstName || 'the candidate', now.coach?.rules || [])}\n\n<interview>\n${JSON.stringify(pack)}\n</interview>\n\n<prepared_answers>\n${qs}\n</prepared_answers>`
     }
+    // what the session has read: the pack, every answer, the profile. A change in any of them starts a fresh session before the next question (21/12/2026)
+    const stamp = (pid) => { const dir = join(content, pid), q = join(dir, 'questions'); try { return [join(dir, 'interview.json'), profileFile, ...readdirSync(q).filter((n) => n.endsWith('.md')).map((n) => join(q, n))].filter(Boolean).map((f) => `${f}:${statSync(f).mtimeMs}`).join('|') } catch { return '' } }
     const open = (pid) => {
-      let s = S.get(pid); if (s) return s
+      let s = S.get(pid); const st = stamp(pid)
+      if (s && s.stamp !== st && !s.turn) { S.delete(pid); clearTimeout(s.idle); s.p.kill(); s = null } // new information: read again
+      if (s) return s
       const args = ['-p', '--verbose', '--input-format', 'stream-json', '--output-format', 'stream-json', '--include-partial-messages', '--model', MODEL, '--effort', 'low', '--tools', '', '--no-session-persistence', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--setting-sources', '', '--disable-slash-commands', '--system-prompt', brief(pid)]
       const p = spawn(process.env.CLAUDE_BIN || 'claude', args, { cwd: mkdtempSync(join(tmpdir(), 'coach-')), env: { ...process.env, MAX_THINKING_TOKENS: '0' }, stdio: ['pipe', 'pipe', 'ignore'] })
-      s = { p, turn: null, queue: [] }; S.set(pid, s); s.born = Date.now()
+      s = { p, turn: null, queue: [], stamp: st }; S.set(pid, s); s.born = Date.now()
       const end = () => { if (S.get(pid) === s) S.delete(pid); clearTimeout(s.idle); s.turn?.done('The coach stopped. Ask again.'); s.queue.forEach((t) => t.done('The coach stopped. Ask again.')); s.queue = []; s.turn = null }
       p.on('exit', end); p.on('error', end); p.stdin.on('error', () => {})
       createInterface({ input: p.stdout }).on('line', (l) => {
