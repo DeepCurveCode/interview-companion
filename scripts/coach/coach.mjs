@@ -1,5 +1,5 @@
 // Answer coach, to practise interviews (20/12/2026): say a question, a topic or the start of your own answer.
-// One warm Claude session per interview (`claude -p`, your subscription), with the interview pack and your prepared answers already read,
+// One warm Claude session per interview (each question brings the fitting deals of the Story bank: stories.mjs) (`claude -p`, your subscription), with the interview pack and your prepared answers already read,
 // so the first words arrive in about half a second. Speech is recognised on this computer (whisper.cpp) and the sound is not saved.
 //   GET  /api/coach?pid=            warms the session up
 //   POST /api/coach {pid, q}        streams plain text; the first line is «#<id of the closest prepared answer>»
@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { profile, profileFile } from '../profile.mjs'
+import { storiesFor } from './stories.mjs'
 import { whisper } from '../recordings/recordings.mjs'
 
 if (!process.env.CLAUDE_BIN && existsSync(join(dirname(process.execPath), 'claude'))) process.env.CLAUDE_BIN = join(dirname(process.execPath), 'claude')
@@ -91,8 +92,11 @@ export default function coach({ root }) {
       clearTimeout(s.idle); s.idle = setTimeout(() => s.p.kill(), 45 * 60e3)
       s.p.stdin.write(JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text: s.turn.q }] } }) + '\n')
     }
+    // each question also brings the two or three deals of the Story bank that fit it best (stories.mjs), the interview's picks first
+    const picks = (pid) => { try { return (JSON.parse(readFileSync(join(content, pid, 'interview.json'), 'utf8')).storyPicks || []).map((x) => x.id) } catch { return [] } }
+    const withStories = (pid, q) => { if (q === 'ready?') return q; try { const b = storiesFor(content, q, picks(pid)); return b ? `${q}\n\n${b}` : q } catch { return q } }
     const ask = (pid, q, t) => {
-      const s = open(pid); Object.assign(t, { q })
+      const s = open(pid); Object.assign(t, { q: withStories(pid, q) })
       if (s.turn && s.turn.q !== 'ready?') { s.turn.cancelled = true; s.p.stdin.write(JSON.stringify({ type: 'control_request', request_id: 'i' + Date.now(), request: { subtype: 'interrupt' } }) + '\n') } // a newer question wins
       s.queue.forEach((x) => x.done('')); s.queue = [t]; run(s); return s
     }
