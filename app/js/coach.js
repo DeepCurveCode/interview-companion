@@ -95,6 +95,7 @@
   ACT.coachPick = (el) => { const all = [C.best, ...C.also]; C.best = all.find((x) => x.id === el.dataset.q); C.also = all.filter((x) => x !== C.best); paint(); };
   addEventListener('keydown', (e) => { if (!location.hash.startsWith('#/coach/')) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ACT.coachNew(); } if (e.key === 'Enter' && e.target.id === 'coachQ' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(); } }, true);
   /* a small window beside the call, opened from the interview page */
-  ACT.coachOpen = (el) => { const w = 460, h = Math.min(900, screen.availHeight); if (!open(`${location.pathname}#/coach/${el.dataset.pid}`, 'coach', `popup,width=${w},height=${h},left=${screen.availWidth - w},top=0`)) location.hash = `#/coach/${el.dataset.pid}`; };
+  ACT.coachOpen = (el) => { if (IC.onTop?.can && !IC.onTop.framed && IC.store.get('coachOnTop', false)) { IC.onTop.open(`#/coach/${el.dataset.pid}`, true).catch(() => { IC.store.set('coachOnTop', false); ACT.coachOpen(el); }); return; } // pinned last time: straight on top
+    const w = 460, h = Math.min(900, screen.availHeight); if (!open(`${location.pathname}#/coach/${el.dataset.pid}`, 'coach', `popup,width=${w},height=${h},left=${screen.availWidth - w},top=0`)) location.hash = `#/coach/${el.dataset.pid}`; };
   IC.coachBtn = (pid) => `<button class="btn" data-act="coachOpen" data-pid="${esc(pid)}" title="Practise with suggested answers">${icon('message')}Coach</button>`;
 })();
